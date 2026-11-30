@@ -1,39 +1,136 @@
 @import "tailwindcss";
 
 @theme {
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --color-crema: #faf6f0;
   --color-cafe: #6f4e37;
   --color-cafe-oscuro: #3e2a1e;
   --color-caramelo: #c8893b;
-
-  
   --color-caramelo-ink: #8a5a1c;
 }
+
+
+@theme inline {
+  --color-canvas: var(--ui-canvas);
+  --color-surface: var(--ui-surface);
+  --color-raised: var(--ui-raised);
+
+  --color-ink: var(--ui-ink);
+  --color-muted: var(--ui-muted);
+
+  --color-line: var(--ui-line);
+  --color-overlay: var(--ui-overlay);
+
+  --color-accent: var(--ui-accent);
+
+  --color-action: var(--ui-action);
+  --color-on-action: var(--ui-on-action);
+
+  --color-inverse: var(--ui-inverse);
+  --color-on-inverse: var(--ui-on-inverse);
+
+  --color-tone-green: var(--ui-green);
+  --color-tone-amber: var(--ui-amber);
+  --color-tone-blue: var(--ui-blue);
+  --color-tone-purple: var(--ui-purple);
+  --color-tone-red: var(--ui-red);
+}
+
+
+:root {
+  color-scheme: light;
+
+  --ui-canvas: #f7f6f2;
+  --ui-surface: #ffffff;
+  --ui-raised: #eeebe5;
+
+  --ui-ink: #24211d;
+  --ui-muted: #635e56;
+
+  --ui-line: #ded9d0;
+  --ui-overlay: #30271e;
+
+  --ui-accent: #825321;
+
+  --ui-action: #805328;
+  --ui-on-action: #ffffff;
+
+  --ui-inverse: #29241e;
+  --ui-on-inverse: #ffffff;
+
+  --ui-green: #166534;
+  --ui-amber: #854d0e;
+  --ui-blue: #1d4ed8;
+  --ui-purple: #7e22ce;
+  --ui-red: #b91c1c;
+}
+
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --ui-canvas: #111311;
+  --ui-surface: #1b1e1b;
+  --ui-raised: #252925;
+
+  --ui-ink: #f0f0ea;
+  --ui-muted: #b0b5aa;
+
+  --ui-line: #383d36;
+  --ui-overlay: #ffffff;
+
+  --ui-accent: #e5b577;
+
+  --ui-action: #e5b577;
+  --ui-on-action: #261a0f;
+
+  --ui-inverse: #f0f0ea;
+  --ui-on-inverse: #161914;
+
+  --ui-green: #86efac;
+  --ui-amber: #fcd34d;
+  --ui-blue: #93c5fd;
+  --ui-purple: #d8b4fe;
+  --ui-red: #fca5a5;
+}
+
 
 html {
   -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background-color: var(--color-crema);
-  color: var(--color-cafe-oscuro);
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  
+  margin: 0;
+  background: var(--ui-canvas);
+  color: var(--ui-ink);
+  font-family: var(--font-sans);
   overflow-x: clip;
 }
 
+
 :where(a, button, input, select, textarea):focus-visible {
-  outline: 3px solid var(--color-caramelo);
-  outline-offset: 2px;
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 3px;
 }
+
+button:enabled {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
 
 .no-scrollbar {
   scrollbar-width: none;
 }
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 
 @media (prefers-reduced-motion: reduce) {
   *,

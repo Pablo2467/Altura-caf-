@@ -9,9 +9,9 @@ import type { StaffPayload } from './StaffFormModal';
 import PasswordModal from './PasswordModal';
 
 const ROLE_BADGE: Record<Role, string> = {
-  ADMIN: 'bg-violet-500/20 text-violet-300',
-  WAITER: 'bg-amber-500/20 text-amber-300',
-  BARISTA: 'bg-sky-500/20 text-sky-300',
+  ADMIN: 'bg-violet-500/20 text-tone-purple',
+  WAITER: 'bg-amber-500/20 text-tone-amber',
+  BARISTA: 'bg-sky-500/20 text-tone-blue',
 };
 const ROLE_FILTERS: Role[] = ['ADMIN', 'WAITER', 'BARISTA'];
 
@@ -92,8 +92,8 @@ export default function AdminStaff() {
       {/* Encabezado */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">{t('admin.staff.title')}</h1>
-          <p className="text-zinc-400">
+          <h1 className="text-3xl font-semibold tracking-tight">{t('admin.staff.title')}</h1>
+          <p className="text-muted">
             {t('admin.staff.summary', { total: list.length, inactive: inactiveCount })}
           </p>
         </div>
@@ -102,7 +102,7 @@ export default function AdminStaff() {
             setFormError(null);
             setEditing('new');
           }}
-          className="rounded-full bg-caramelo px-5 py-2 text-sm font-bold text-zinc-950 hover:brightness-110"
+          className="rounded-full bg-action px-5 py-2 text-sm font-bold text-on-action hover:brightness-110"
         >
           + {t('admin.staff.new')}
         </button>
@@ -114,13 +114,13 @@ export default function AdminStaff() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t('admin.staff.search')}
-          className="w-full rounded-full border border-white/15 bg-zinc-900 px-5 py-2.5 text-zinc-100 outline-none placeholder:text-zinc-600 focus:border-caramelo"
+          className="w-full rounded-full border border-line bg-surface px-5 py-2.5 text-ink outline-none placeholder:text-muted focus:border-caramelo"
         />
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="no-scrollbar flex gap-2 overflow-x-auto pb-2">
           <button
             onClick={() => setRole('all')}
             className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold ${
-              role === 'all' ? 'bg-white text-zinc-900' : 'bg-white/10 text-zinc-300'
+              role === 'all' ? 'bg-inverse text-on-inverse' : 'bg-overlay/10 text-muted'
             }`}
           >
             {t('all')} · {list.length}
@@ -130,7 +130,7 @@ export default function AdminStaff() {
               key={r}
               onClick={() => setRole(r)}
               className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold ${
-                role === r ? 'bg-white text-zinc-900' : 'bg-white/10 text-zinc-300'
+                role === r ? 'bg-inverse text-on-inverse' : 'bg-overlay/10 text-muted'
               }`}
             >
               {t(`roles.${r}`)} · {list.filter((u) => u.role === r).length}
@@ -142,42 +142,42 @@ export default function AdminStaff() {
       {notice && (
         <p
           className={`rounded-xl px-4 py-3 text-sm ${
-            notice.ok ? 'bg-emerald-500/10 text-emerald-300' : 'bg-red-500/10 text-red-300'
+            notice.ok ? 'bg-emerald-500/10 text-tone-green' : 'bg-red-500/10 text-tone-red'
           }`}
         >
           {notice.text}
         </p>
       )}
-      {users.isError && <p className="text-red-400">{t('admin.staff.loadError')}</p>}
+      {users.isError && <p className="text-tone-red">{t('admin.staff.loadError')}</p>}
       {users.isSuccess && shown.length === 0 && (
-        <p className="text-zinc-400">{t('admin.staff.empty')}</p>
+        <p className="text-muted">{t('admin.staff.empty')}</p>
       )}
 
       {/* Tarjetas */}
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid gap-3 xl:grid-cols-2">
         {shown.map((m) => {
           const isSelf = m.id === me?.id;
           return (
             <article
               key={m.id}
-              className={`flex items-center gap-4 rounded-2xl border border-white/10 bg-zinc-900 p-4 transition ${
+              className={`flex min-w-0 flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface p-3 transition sm:p-4 ${
                 m.active ? '' : 'opacity-60'
               }`}
             >
-              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-white/5 text-2xl font-bold text-caramelo">
+              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-overlay/5 text-2xl font-semibold tracking-tight text-accent">
                 {m.name.charAt(0).toUpperCase()}
               </span>
 
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-2 font-semibold text-zinc-100">
+                <p className="flex items-center gap-2 font-semibold text-ink">
                   <span className="truncate">{m.name}</span>
                   {isSelf && (
-                    <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-zinc-300">
+                    <span className="shrink-0 rounded-full bg-overlay/10 px-2 py-0.5 text-[11px] font-semibold text-muted">
                       {t('admin.staff.you')}
                     </span>
                   )}
                 </p>
-                <p className="truncate text-xs text-zinc-400">{m.email}</p>
+                <p className="truncate text-xs text-muted">{m.email}</p>
                 <span
                   className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${ROLE_BADGE[m.role]}`}
                 >
@@ -185,7 +185,7 @@ export default function AdminStaff() {
                 </span>
               </div>
 
-              <div className="flex flex-col items-end gap-2">
+              <div className="flex w-full flex-wrap items-center justify-end gap-2 min-[480px]:w-auto min-[480px]:flex-col min-[480px]:items-end">
                 <button
                   role="switch"
                   aria-checked={m.active}
@@ -203,7 +203,7 @@ export default function AdminStaff() {
                     }`}
                   />
                 </button>
-                <span className="text-[11px] text-zinc-400">
+                <span className="text-[11px] text-muted">
                   {m.active ? t('admin.staff.active') : t('admin.staff.inactive')}
                 </span>
                 <div className="flex gap-2">
@@ -212,7 +212,7 @@ export default function AdminStaff() {
                       setFormError(null);
                       setEditing(m);
                     }}
-                    className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-zinc-200 hover:bg-white/20"
+                    className="rounded-full bg-overlay/10 px-3 py-1 text-xs font-semibold text-ink hover:bg-overlay/20"
                   >
                     ✏️ {t('admin.staff.edit')}
                   </button>
@@ -224,7 +224,7 @@ export default function AdminStaff() {
                     }}
                     title={t('admin.staff.resetPassword')}
                     aria-label={t('admin.staff.resetPassword')}
-                    className="rounded-full bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-300 hover:bg-amber-500/25"
+                    className="rounded-full bg-amber-500/15 px-3 py-1 text-xs font-semibold text-tone-amber hover:bg-amber-500/25"
                   >
                     🔑
                   </button>

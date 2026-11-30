@@ -19,7 +19,7 @@
   "retry": "Retry",
   "language": "Language",
   "conn": {
-    "offline": "No internet connection. Changes will sync when you are back online.",
+    "offline": "No internet connection. Check your connection before continuing.",
     "server": "We could not reach the server. Retrying…"
   },
   "login": {
@@ -140,7 +140,11 @@
     "dash": {
       "title": "Sales overview",
       "subtitle": "Updates automatically every 30 seconds",
-      "ranges": { "today": "Today", "7d": "7 days", "30d": "30 days" },
+      "ranges": {
+        "today": "Today",
+        "7d": "7 days",
+        "30d": "30 days"
+      },
       "kpi": {
         "revenue": "Sales",
         "orders": "Paid orders",
@@ -192,8 +196,8 @@
       "ready": "Ready!",
       "served": "Served"
     },
-    "readyBanner_one": "{{count}} order ready to serve",
-    "readyBanner_other": "{{count}} orders ready to serve",
+    "readyBanner_one": "{{count}} table with a ready order",
+    "readyBanner_other": "{{count}} tables with ready orders",
     "seeReady": "View",
     "loadError": "We couldn't load the tables",
     "notFound": "Table not found",
@@ -218,7 +222,11 @@
     "deliver": "Mark as delivered",
     "delivering": "Delivering...",
     "payWith": "Payment method",
-    "methods": { "CASH": "Cash", "CARD": "Card", "TRANSFER": "Transfer" },
+    "methods": {
+      "CASH": "Cash",
+      "CARD": "Card",
+      "TRANSFER": "Transfer"
+    },
     "charge": "Charge {{amount}}",
     "charging": "Charging...",
     "actionError": "The action couldn't be completed. Please check and try again."
@@ -245,5 +253,21 @@
     "loadError": "We couldn't load the orders",
     "actionError": "The order couldn't be updated. A coworker may have already moved it."
   },
-  "soon": "This module is built in the next steps."
+  "soon": "This module is built in the next steps.",
+  "ui": {
+    "theme": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "workspace": "Workspace",
+    "menuLabel": "DIGITAL MENU",
+    "menuHint": "Explore our menu and find your next favorite.",
+    "searchLabel": "Search products",
+    "kitchenHint": "Preparation center",
+    "close": "Close",
+    "tableLabel": "Table",
+    "liveUnavailable": "Not updating",
+    "liveLoading": "Updating…",
+    "occupied": "Occupied"
+  }
 }

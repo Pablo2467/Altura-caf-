@@ -18,22 +18,22 @@ export default function BranchPicker({
   const { t } = useTranslation();
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6 shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3">
+      <div role="dialog" aria-modal="true" aria-label={t("chooseBranch")} className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-line bg-surface p-4 sm:p-6">
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-cafe">
+            <h2 className="text-2xl font-semibold text-ink">
               {t("chooseBranch")}
             </h2>
-            <p className="text-sm text-cafe-oscuro/70">
+            <p className="text-sm text-muted">
               {t("chooseBranchSub")}
             </p>
           </div>
           {onClose && selectedId && (
             <button
               onClick={onClose}
-              className="text-2xl leading-none text-cafe/60"
-              aria-label="close"
+              className="grid size-11 shrink-0 place-items-center rounded-lg text-2xl leading-none text-muted hover:bg-raised"
+              aria-label={t("ui.close")}
             >
               ×
             </button>
@@ -48,7 +48,7 @@ export default function BranchPicker({
               className={`w-full rounded-2xl border p-4 text-left transition hover:border-caramelo ${
                 b.id === selectedId
                   ? "border-caramelo bg-caramelo/10"
-                  : "border-cafe/15"
+                  : "border-line"
               }`}
             >
               <ProductImage
@@ -62,15 +62,15 @@ export default function BranchPicker({
                 <span
                   className={`rounded-full px-3 py-0.5 text-xs font-semibold ${
                     b.isOpen
-                      ? "bg-green-100 text-green-700"
-                      : "bg-red-100 text-red-600"
+                      ? "bg-emerald-500/10 text-tone-green"
+                      : "bg-red-500/10 text-tone-red"
                   }`}
                 >
                   {b.isOpen ? t("open") : t("closed")}
                 </span>
               </div>
-              <p className="mt-1 text-sm text-cafe-oscuro/70">📍 {b.address}</p>
-              <p className="mt-1 text-xs text-cafe-oscuro/75">
+              <p className="mt-1 text-sm text-muted">📍 {b.address}</p>
+              <p className="mt-1 text-xs text-muted">
                 🕒{" "}
                 {b.isOpen
                   ? t("until", { time: b.closeTime })

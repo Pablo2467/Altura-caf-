@@ -1,8 +1,14 @@
-import type { OrderStatus, TableSummary } from '../types';
+import type { OrderStatus, TableSummary } from "../types";
 
-export type TableVisual = 'free' | 'pending' | 'preparing' | 'ready' | 'served';
+export type TableVisual = "free" | "pending" | "preparing" | "ready" | "served";
 
-export const VISUAL_ORDER: TableVisual[] = ['free', 'pending', 'preparing', 'ready', 'served'];
+export const VISUAL_ORDER: TableVisual[] = [
+  "free",
+  "pending",
+  "preparing",
+  "ready",
+  "served",
+];
 
 interface VisualStyle {
   icon: string;
@@ -16,68 +22,79 @@ interface VisualStyle {
 
 export const TABLE_VISUALS: Record<TableVisual, VisualStyle> = {
   free: {
-    icon: '🪑',
-    card: 'border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20',
-    badge: 'bg-emerald-500/20 text-emerald-300',
-    number: 'text-emerald-300',
-    bar: 'bg-emerald-400',
-    chipOn: 'bg-emerald-500 text-zinc-950',
-    chipOff: 'bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25',
+    icon: "🪑",
+    card: "bg-surface border-emerald-500/30 hover:bg-raised",
+    badge: "bg-emerald-500/10 text-tone-green",
+    number: "text-tone-green",
+    bar: "bg-emerald-500",
+    chipOn: "bg-inverse text-on-inverse",
+    chipOff: "bg-emerald-500/10 text-tone-green hover:bg-raised",
   },
+
   pending: {
-    icon: '🕒',
-    card: 'border-amber-500/50 bg-amber-500/10 hover:bg-amber-500/20',
-    badge: 'bg-amber-500/20 text-amber-300',
-    number: 'text-amber-300',
-    bar: 'bg-amber-400',
-    chipOn: 'bg-amber-500 text-zinc-950',
-    chipOff: 'bg-amber-500/15 text-amber-300 hover:bg-amber-500/25',
+    icon: "🕒",
+    card: "bg-surface border-amber-500/30 hover:bg-raised",
+    badge: "bg-amber-500/10 text-tone-amber",
+    number: "text-tone-amber",
+    bar: "bg-amber-500",
+    chipOn: "bg-inverse text-on-inverse",
+    chipOff: "bg-amber-500/10 text-tone-amber hover:bg-raised",
   },
+
   preparing: {
-    icon: '☕',
-    card: 'border-sky-500/50 bg-sky-500/10 hover:bg-sky-500/20',
-    badge: 'bg-sky-500/20 text-sky-300',
-    number: 'text-sky-300',
-    bar: 'bg-sky-400',
-    chipOn: 'bg-sky-500 text-zinc-950',
-    chipOff: 'bg-sky-500/15 text-sky-300 hover:bg-sky-500/25',
+    icon: "☕",
+    card: "bg-surface border-sky-500/30 hover:bg-raised",
+    badge: "bg-sky-500/10 text-tone-blue",
+    number: "text-tone-blue",
+    bar: "bg-sky-500",
+    chipOn: "bg-inverse text-on-inverse",
+    chipOff: "bg-sky-500/10 text-tone-blue hover:bg-raised",
   },
+
   ready: {
-    icon: '🛎️',
-    card: 'border-fuchsia-400 bg-fuchsia-500/15 ring-2 ring-fuchsia-400/60 shadow-lg shadow-fuchsia-500/30 hover:bg-fuchsia-500/25',
-    badge: 'bg-fuchsia-500 text-white',
-    number: 'text-fuchsia-300',
-    bar: 'bg-fuchsia-400',
-    chipOn: 'bg-fuchsia-500 text-white',
-    chipOff: 'bg-fuchsia-500/15 text-fuchsia-300 hover:bg-fuchsia-500/25',
+    icon: "🛎️",
+    card: "bg-surface border-fuchsia-500/30 hover:bg-raised",
+    badge: "bg-fuchsia-500/10 text-tone-purple",
+    number: "text-tone-purple",
+    bar: "bg-fuchsia-500",
+    chipOn: "bg-inverse text-on-inverse",
+    chipOff: "bg-fuchsia-500/10 text-tone-purple hover:bg-raised",
   },
+
   served: {
-    icon: '🍽️',
-    card: 'border-rose-500/50 bg-rose-500/10 hover:bg-rose-500/20',
-    badge: 'bg-rose-500/20 text-rose-300',
-    number: 'text-rose-300',
-    bar: 'bg-rose-400',
-    chipOn: 'bg-rose-500 text-white',
-    chipOff: 'bg-rose-500/15 text-rose-300 hover:bg-rose-500/25',
+    icon: "🍽️",
+    card: "bg-surface border-line hover:bg-raised",
+    badge: "bg-overlay/5 text-muted",
+    number: "text-muted",
+    bar: "bg-zinc-500",
+    chipOn: "bg-inverse text-on-inverse",
+    chipOff: "bg-overlay/5 text-muted hover:bg-raised",
   },
 };
 
 export function visualOfOrder(status: OrderStatus | null): TableVisual {
   switch (status) {
-    case 'PENDING':
-      return 'pending';
-    case 'PREPARING':
-      return 'preparing';
-    case 'READY':
-      return 'ready';
-    case 'DELIVERED':
-      return 'served';
+    case "PENDING":
+      return "pending";
+
+    case "PREPARING":
+      return "preparing";
+
+    case "READY":
+      return "ready";
+
+    case "DELIVERED":
+      return "served";
+
     default:
-      return 'free';
+      return "free";
   }
 }
 
 export function visualOf(table: TableSummary): TableVisual {
-  if (table.status === 'AVAILABLE') return 'free';
-  return table.orderStatus ? visualOfOrder(table.orderStatus) : 'pending';
+  if (table.status === "AVAILABLE") {
+    return "free";
+  }
+
+  return table.orderStatus ? visualOfOrder(table.orderStatus) : "pending";
 }

@@ -32,12 +32,12 @@ export default function SalesHistory({ range }: { range: RangeKey }) {
     <section className="space-y-3">
       <h2 className="text-xl font-bold">
         {t('admin.dash.history.title')}
-        {data && <span className="ml-2 text-base font-normal text-zinc-400">· {data.total}</span>}
+        {data && <span className="ml-2 text-base font-normal text-muted">· {data.total}</span>}
       </h2>
 
-      {history.isError && <p className="text-red-400">{t('admin.dash.history.loadError')}</p>}
+      {history.isError && <p className="text-tone-red">{t('admin.dash.history.loadError')}</p>}
       {history.isSuccess && data && data.items.length === 0 && (
-        <p className="text-zinc-400">{t('admin.dash.history.empty')}</p>
+        <p className="text-muted">{t('admin.dash.history.empty')}</p>
       )}
 
       <ul className="space-y-2">
@@ -46,38 +46,38 @@ export default function SalesHistory({ range }: { range: RangeKey }) {
           return (
             <li
               key={s.paymentId}
-              className="overflow-hidden rounded-2xl border border-white/10 bg-zinc-900"
+              className="overflow-hidden rounded-2xl border border-line bg-surface"
             >
               <button
                 onClick={() => setOpen(isOpen ? null : s.paymentId)}
-                className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-left hover:bg-white/5"
+                className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-left hover:bg-overlay/5"
               >
-                <span className="w-14 font-bold text-caramelo">#{s.orderId}</span>
+                <span className="w-14 font-bold text-accent">#{s.orderId}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-semibold text-zinc-100">
+                  <span className="block font-semibold text-ink">
                     {t('admin.dash.history.table', { number: s.tableNumber })}
                   </span>
-                  <span className="block text-xs text-zinc-400">
+                  <span className="block text-xs text-muted">
                     {formatDateTime(s.paidAt, lang)} · {t('admin.dash.history.by', { name: s.waiter })}
                   </span>
                 </span>
-                <span className="rounded-full bg-white/10 px-3 py-0.5 text-xs font-semibold text-zinc-300">
+                <span className="rounded-full bg-overlay/10 px-3 py-0.5 text-xs font-semibold text-muted">
                   {METHOD_ICON[s.method]} {t(`waiter.methods.${s.method}`)}
                 </span>
-                <span className="w-28 text-right font-bold text-zinc-100">
+                <span className="w-28 text-right font-bold text-ink">
                   {formatMoney(s.amount, lang)}
                 </span>
-                <span className="text-xs text-zinc-400">{isOpen ? '▲' : '▼'}</span>
+                <span className="text-xs text-muted">{isOpen ? '▲' : '▼'}</span>
               </button>
 
               {isOpen && (
-                <ul className="space-y-1 border-t border-white/10 bg-black/20 px-4 py-3 text-sm">
+                <ul className="space-y-1 border-t border-line bg-overlay/5 px-4 py-3 text-sm">
                   {s.items.map((it, i) => (
-                    <li key={i} className="flex justify-between gap-3 text-zinc-300">
+                    <li key={i} className="flex justify-between gap-3 text-muted">
                       <span>
                         {it.quantity}× {isEn ? it.nameEn : it.nameEs}
                       </span>
-                      <span className="text-zinc-400">
+                      <span className="text-muted">
                         {formatMoney(it.quantity * it.unitPrice, lang)}
                       </span>
                     </li>
@@ -94,17 +94,17 @@ export default function SalesHistory({ range }: { range: RangeKey }) {
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page <= 1}
-            className="rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold text-zinc-200 hover:bg-white/20 disabled:opacity-40"
+            className="rounded-full bg-overlay/10 px-4 py-1.5 text-sm font-semibold text-ink hover:bg-overlay/20 disabled:opacity-40"
           >
             ← {t('admin.dash.history.prev')}
           </button>
-          <span className="text-sm text-zinc-400">
+          <span className="text-sm text-muted">
             {t('admin.dash.history.page', { page, pages })}
           </span>
           <button
             onClick={() => setPage((p) => Math.min(pages, p + 1))}
             disabled={page >= pages}
-            className="rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold text-zinc-200 hover:bg-white/20 disabled:opacity-40"
+            className="rounded-full bg-overlay/10 px-4 py-1.5 text-sm font-semibold text-ink hover:bg-overlay/20 disabled:opacity-40"
           >
             {t('admin.dash.history.next')} →
           </button>
