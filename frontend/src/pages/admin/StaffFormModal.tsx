@@ -104,7 +104,7 @@ export default function StaffFormModal({ member, isSelf, saving, error, onSave, 
               </option>
             ))}
           </select>
-          {isSelf && <p className="text-xs text-zinc-500">{t('admin.staff.roleLocked')}</p>}
+          {isSelf && <p className="text-xs text-zinc-400">{t('admin.staff.roleLocked')}</p>}
         </Field>
 
         {!member && (

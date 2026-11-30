@@ -32,12 +32,12 @@ export default function SalesHistory({ range }: { range: RangeKey }) {
     <section className="space-y-3">
       <h2 className="text-xl font-bold">
         {t('admin.dash.history.title')}
-        {data && <span className="ml-2 text-base font-normal text-zinc-500">· {data.total}</span>}
+        {data && <span className="ml-2 text-base font-normal text-zinc-400">· {data.total}</span>}
       </h2>
 
       {history.isError && <p className="text-red-400">{t('admin.dash.history.loadError')}</p>}
       {history.isSuccess && data && data.items.length === 0 && (
-        <p className="text-zinc-500">{t('admin.dash.history.empty')}</p>
+        <p className="text-zinc-400">{t('admin.dash.history.empty')}</p>
       )}
 
       <ul className="space-y-2">
@@ -57,7 +57,7 @@ export default function SalesHistory({ range }: { range: RangeKey }) {
                   <span className="block font-semibold text-zinc-100">
                     {t('admin.dash.history.table', { number: s.tableNumber })}
                   </span>
-                  <span className="block text-xs text-zinc-500">
+                  <span className="block text-xs text-zinc-400">
                     {formatDateTime(s.paidAt, lang)} · {t('admin.dash.history.by', { name: s.waiter })}
                   </span>
                 </span>
@@ -67,7 +67,7 @@ export default function SalesHistory({ range }: { range: RangeKey }) {
                 <span className="w-28 text-right font-bold text-zinc-100">
                   {formatMoney(s.amount, lang)}
                 </span>
-                <span className="text-xs text-zinc-500">{isOpen ? '▲' : '▼'}</span>
+                <span className="text-xs text-zinc-400">{isOpen ? '▲' : '▼'}</span>
               </button>
 
               {isOpen && (
@@ -98,7 +98,7 @@ export default function SalesHistory({ range }: { range: RangeKey }) {
           >
             ← {t('admin.dash.history.prev')}
           </button>
-          <span className="text-sm text-zinc-500">
+          <span className="text-sm text-zinc-400">
             {t('admin.dash.history.page', { page, pages })}
           </span>
           <button

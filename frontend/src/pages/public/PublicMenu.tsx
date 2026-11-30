@@ -7,6 +7,8 @@ import LanguageSwitcher from "../../components/LanguageSwitcher";
 import BranchPicker from "../../components/BranchPicker";
 import { Link } from "react-router-dom";
 import ProductImage from "../../components/ProductImage";
+import StateBlock from "../../components/StateBlock";
+import { formatMoney } from "../../utils/format";
 
 const ICONS = ["☕", "🧊", "🥤", "🍰"];
 
@@ -39,13 +41,6 @@ export default function PublicMenu() {
     localStorage.setItem("branchId", String(id));
     setPickerOpen(false);
   };
-
-  const money = (n: number) =>
-    new Intl.NumberFormat(isEn ? "en-US" : "es-CO", {
-      style: "currency",
-      currency: "COP",
-      maximumFractionDigits: 0,
-    }).format(n);
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -102,7 +97,7 @@ export default function PublicMenu() {
                   {branch.isOpen ? t("open") : t("closed")}
                 </span>
               </div>
-              <p className="text-sm text-cafe-oscuro/60">{branch.address}</p>
+              <p className="text-sm text-cafe-oscuro/75">{branch.address}</p>
             </div>
             <button
               onClick={() => setPickerOpen(true)}
@@ -149,10 +144,14 @@ export default function PublicMenu() {
         </div>
 
         {/* Estados */}
-        {menu.isLoading && <p>{t("loading")}</p>}
-        {menu.isError && <p className="text-red-600">{t("error")}</p>}
+        <StateBlock
+          light
+          loading={menu.isLoading}
+          error={menu.isError}
+          onRetry={() => menu.refetch()}
+        />
         {menu.isSuccess && visible.length === 0 && (
-          <p className="text-cafe-oscuro/60">{t("noResults")}</p>
+          <p className="text-cafe-oscuro/75">{t("noResults")}</p>
         )}
 
         {/* Productos */}
@@ -177,11 +176,11 @@ export default function PublicMenu() {
                     <h3 className="font-semibold">
                       {isEn ? p.nameEn : p.nameEs}
                     </h3>
-                    <p className="mt-1 min-h-10 text-sm text-cafe-oscuro/65">
+                    <p className="mt-1 min-h-10 text-sm text-cafe-oscuro/75">
                       {isEn ? p.descriptionEn : p.descriptionEs}
                     </p>
-                    <p className="mt-3 text-lg font-bold text-caramelo">
-                      {money(p.price)}
+                    <p className="mt-3 text-lg font-bold text-caramelo-ink">
+                      {formatMoney(p.price)}
                     </p>
                   </div>
                 </article>

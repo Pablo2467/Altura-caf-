@@ -70,7 +70,7 @@ export default function BranchPicker({
                 </span>
               </div>
               <p className="mt-1 text-sm text-cafe-oscuro/70">📍 {b.address}</p>
-              <p className="mt-1 text-xs text-cafe-oscuro/60">
+              <p className="mt-1 text-xs text-cafe-oscuro/75">
                 🕒{" "}
                 {b.isOpen
                   ? t("until", { time: b.closeTime })

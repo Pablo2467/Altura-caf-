@@ -140,7 +140,7 @@ export default function AdminProducts() {
       )}
       {products.isError && <p className="text-red-400">{t('admin.products.loadError')}</p>}
       {products.isSuccess && shown.length === 0 && (
-        <p className="text-zinc-500">{t('admin.products.empty')}</p>
+        <p className="text-zinc-400">{t('admin.products.empty')}</p>
       )}
 
       <div className="grid gap-3 md:grid-cols-2">
@@ -161,7 +161,7 @@ export default function AdminProducts() {
 
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold text-zinc-100">{nameOf(p)}</p>
-              <p className="text-xs text-zinc-500">{catName(p.category)}</p>
+              <p className="text-xs text-zinc-400">{catName(p.category)}</p>
               <p className="font-bold text-caramelo">{formatMoney(p.price, lang)}</p>
             </div>
 
@@ -182,7 +182,7 @@ export default function AdminProducts() {
                   }`}
                 />
               </button>
-              <span className="text-[11px] text-zinc-500">
+              <span className="text-[11px] text-zinc-400">
                 {p.available ? t('admin.products.visible') : t('admin.products.hidden')}
               </span>
               <div className="flex gap-2">

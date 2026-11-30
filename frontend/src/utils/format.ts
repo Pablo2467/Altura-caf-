@@ -1,9 +1,13 @@
-export function formatMoney(amount: number, lang?: string) {
-  return new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    maximumFractionDigits: 0,
-  }).format(amount);
+const COP = new Intl.NumberFormat('es-CO', {
+  style: 'currency',
+  currency: 'COP',
+  maximumFractionDigits: 0,
+});
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function formatMoney(amount: number | string, _lang?: string) {
+  const value = Number(amount);
+  return COP.format(Number.isFinite(value) ? value : 0);
 }
 
 export function minutesSince(iso: string | null) {

@@ -51,14 +51,14 @@ function Kpi({
 function Delta({ current, previous, range }: { current: number; previous: number; range: RangeKey }) {
   const { t } = useTranslation();
   if (previous <= 0) {
-    return <p className="mt-1 text-xs text-zinc-500">{t('admin.dash.noPrevious')}</p>;
+    return <p className="mt-1 text-xs text-zinc-400">{t('admin.dash.noPrevious')}</p>;
   }
   const pct = Math.round(((current - previous) / previous) * 100);
   const up = pct >= 0;
   return (
     <p className={`mt-1 text-xs font-semibold ${up ? 'text-emerald-400' : 'text-red-400'}`}>
       {up ? '▲' : '▼'} {Math.abs(pct)}%{' '}
-      <span className="font-normal text-zinc-500">{t(`admin.dash.vsPrev.${range}`)}</span>
+      <span className="font-normal text-zinc-400">{t(`admin.dash.vsPrev.${range}`)}</span>
     </p>
   );
 }
@@ -169,7 +169,7 @@ export default function AdminHome() {
                         </span>
                         <span className="font-semibold text-zinc-100">
                           {formatMoney(m.amount, lang)}{' '}
-                          <span className="font-normal text-zinc-500">· {pct}%</span>
+                          <span className="font-normal text-zinc-400">· {pct}%</span>
                         </span>
                       </div>
                       <div className="mt-1.5 h-2 rounded-full bg-white/10">
@@ -187,7 +187,7 @@ export default function AdminHome() {
             {/* Productos más vendidos */}
             <Card title={t('admin.dash.topProducts')}>
               {d.topProducts.length === 0 ? (
-                <p className="py-6 text-center text-sm text-zinc-500">{t('admin.dash.noSales')}</p>
+                <p className="py-6 text-center text-sm text-zinc-400">{t('admin.dash.noSales')}</p>
               ) : (
                 <ol className="space-y-4">
                   {d.topProducts.map((p, i) => (
@@ -201,7 +201,7 @@ export default function AdminHome() {
                         </span>
                         <span className="shrink-0 font-semibold text-zinc-100">
                           {t('admin.dash.units', { count: p.quantity })}{' '}
-                          <span className="font-normal text-zinc-500">
+                          <span className="font-normal text-zinc-400">
                             · {formatMoney(p.revenue, lang)}
                           </span>
                         </span>
