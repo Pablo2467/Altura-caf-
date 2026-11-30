@@ -35,10 +35,10 @@ export default function PasswordModal({ member, saving, error, onSave, onClose }
       <form
         onSubmit={submit}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md space-y-4 rounded-3xl border border-white/10 bg-zinc-900 p-6"
+        className="w-full max-w-md max-h-[90dvh] overflow-y-auto space-y-4 rounded-2xl border border-line bg-surface p-6"
       >
         <h2 className="text-xl font-bold">{t('admin.staff.resetTitle', { name: member.name })}</h2>
-        <p className="text-sm text-zinc-400">{t('admin.staff.resetHelp')}</p>
+        <p className="text-sm text-muted">{t('admin.staff.resetHelp')}</p>
 
         <div className="flex gap-2">
           <input
@@ -47,31 +47,31 @@ export default function PasswordModal({ member, saving, error, onSave, onClose }
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder={t('admin.staff.passwordHint')}
-            className="w-full rounded-xl border border-white/15 bg-zinc-950 px-3 py-2 text-zinc-100 outline-none placeholder:text-zinc-600 focus:border-caramelo"
+            className="w-full rounded-xl border border-line bg-canvas px-3 py-2 text-ink outline-none placeholder:text-muted focus:border-caramelo"
           />
           <button
             type="button"
             onClick={() => setPassword(generatePassword())}
-            className="shrink-0 rounded-xl bg-white/10 px-3 text-sm font-semibold text-zinc-200 hover:bg-white/20"
+            className="shrink-0 rounded-xl bg-overlay/10 px-3 text-sm font-semibold text-ink hover:bg-overlay/20"
           >
             🎲 {t('admin.staff.generate')}
           </button>
         </div>
 
-        {(localError || error) && <p className="text-sm text-red-400">{localError ?? error}</p>}
+        {(localError || error) && <p className="text-sm text-tone-red">{localError ?? error}</p>}
 
         <div className="flex justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full border border-white/20 px-5 py-2 text-sm font-semibold text-zinc-300 hover:bg-white/10"
+            className="rounded-full border border-line px-5 py-2 text-sm font-semibold text-muted hover:bg-overlay/10"
           >
             {t('admin.staff.cancel')}
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="rounded-full bg-caramelo px-6 py-2 text-sm font-bold text-zinc-950 hover:brightness-110 disabled:opacity-50"
+            className="rounded-full bg-action px-6 py-2 text-sm font-bold text-on-action hover:brightness-110 disabled:opacity-50"
           >
             {saving ? t('admin.staff.saving') : t('admin.staff.resetSave')}
           </button>

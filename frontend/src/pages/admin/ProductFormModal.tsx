@@ -24,12 +24,12 @@ interface Props {
 }
 
 const inputCls =
-  "w-full rounded-xl border border-white/15 bg-zinc-950 px-3 py-2 text-zinc-100 outline-none placeholder:text-zinc-600 focus:border-caramelo";
+  "w-full rounded-xl border border-line bg-canvas px-3 py-2 text-ink outline-none placeholder:text-muted focus:border-caramelo";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block space-y-1">
-      <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+      <span className="text-xs font-semibold uppercase tracking-wide text-muted">
         {label}
       </span>
       {children}
@@ -104,7 +104,7 @@ export default function ProductFormModal({
       <form
         onSubmit={submit}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[92vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-3xl border border-white/10 bg-zinc-900 p-6"
+        className="max-h-[92vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-2xl border border-line bg-surface p-6"
       >
         <h2 className="text-xl font-bold">
           {product
@@ -185,7 +185,7 @@ export default function ProductFormModal({
           />
         </Field>
 
-        <label className="flex items-center gap-3 text-sm text-zinc-200">
+        <label className="flex items-center gap-3 text-sm text-ink">
           <input
             type="checkbox"
             className="h-4 w-4 accent-amber-500"
@@ -196,21 +196,21 @@ export default function ProductFormModal({
         </label>
 
         {(localError || error) && (
-          <p className="text-sm text-red-400">{localError ?? error}</p>
+          <p className="text-sm text-tone-red">{localError ?? error}</p>
         )}
 
         <div className="flex justify-end gap-2 pt-2">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full border border-white/20 px-5 py-2 text-sm font-semibold text-zinc-300 hover:bg-white/10"
+            className="rounded-full border border-line px-5 py-2 text-sm font-semibold text-muted hover:bg-overlay/10"
           >
             {t("admin.products.cancel")}
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="rounded-full bg-caramelo px-6 py-2 text-sm font-bold text-zinc-950 hover:brightness-110 disabled:opacity-50"
+            className="rounded-full bg-action px-6 py-2 text-sm font-bold text-on-action hover:brightness-110 disabled:opacity-50"
           >
             {saving ? t("admin.products.saving") : t("admin.products.save")}
           </button>

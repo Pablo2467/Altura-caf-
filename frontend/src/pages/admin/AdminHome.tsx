@@ -9,6 +9,9 @@ import { METHOD_ICON } from '../../utils/payment';
 import BarChart from './BarChart';
 import type { Bar } from './BarChart';
 import SalesHistory from './SalesHistory';
+import StateBlock from '../../components/StateBlock';
+import Icon from '../../components/Icon';
+import type { IconName } from '../../components/Icon';
 
 const RANGES: RangeKey[] = ['today', '7d', '30d'];
 const METHOD_BAR: Record<PaymentMethod, string> = {
@@ -19,8 +22,8 @@ const METHOD_BAR: Record<PaymentMethod, string> = {
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-white/10 bg-zinc-900 p-5">
-      <h2 className="mb-4 font-bold text-zinc-100">{title}</h2>
+    <section className="min-w-0 rounded-2xl border border-line bg-surface p-4 sm:p-5">
+      <h2 className="mb-4 font-bold text-ink">{title}</h2>
       {children}
     </section>
   );
@@ -32,17 +35,15 @@ function Kpi({
   value,
   children,
 }: {
-  icon: string;
+  icon: IconName;
   label: string;
   value: string;
   children?: ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-zinc-900 p-5">
-      <p className="text-sm text-zinc-400">
-        {icon} {label}
-      </p>
-      <p className="mt-1 text-2xl font-extrabold text-zinc-100 sm:text-3xl">{value}</p>
+    <div className="min-w-0 rounded-2xl border border-line bg-surface p-4 sm:p-5">
+      <p className="flex items-center gap-2 text-xs font-medium text-muted"><Icon name={icon} className="size-4 text-accent"/>{label}</p>
+      <p className="mt-1 break-words text-xl font-semibold tabular-nums text-ink xl:text-2xl">{value}</p>
       {children}
     </div>
   );
@@ -51,14 +52,14 @@ function Kpi({
 function Delta({ current, previous, range }: { current: number; previous: number; range: RangeKey }) {
   const { t } = useTranslation();
   if (previous <= 0) {
-    return <p className="mt-1 text-xs text-zinc-400">{t('admin.dash.noPrevious')}</p>;
+    return <p className="mt-1 text-xs text-muted">{t('admin.dash.noPrevious')}</p>;
   }
   const pct = Math.round(((current - previous) / previous) * 100);
   const up = pct >= 0;
   return (
-    <p className={`mt-1 text-xs font-semibold ${up ? 'text-emerald-400' : 'text-red-400'}`}>
+    <p className={`mt-1 text-xs font-semibold ${up ? 'text-tone-green' : 'text-tone-red'}`}>
       {up ? '▲' : '▼'} {Math.abs(pct)}%{' '}
-      <span className="font-normal text-zinc-400">{t(`admin.dash.vsPrev.${range}`)}</span>
+      <span className="font-normal text-muted">{t(`admin.dash.vsPrev.${range}`)}</span>
     </p>
   );
 }
@@ -107,16 +108,16 @@ export default function AdminHome() {
       {/* Encabezado y selector de rango */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">{t('admin.dash.title')}</h1>
-          <p className="text-zinc-400">{t('admin.dash.subtitle')}</p>
+          <h1 className="text-3xl font-semibold tracking-tight">{t('admin.dash.title')}</h1>
+          <p className="text-muted">{t('admin.dash.subtitle')}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {RANGES.map((r) => (
             <button
               key={r}
               onClick={() => setRange(r)}
               className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold transition ${
-                range === r ? 'bg-white text-zinc-900' : 'bg-white/10 text-zinc-300 hover:bg-white/15'
+                range === r ? 'bg-inverse text-on-inverse' : 'bg-overlay/10 text-muted hover:bg-overlay/15'
               }`}
             >
               {t(`admin.dash.ranges.${r}`)}
@@ -125,22 +126,22 @@ export default function AdminHome() {
         </div>
       </div>
 
-      {dash.isError && <p className="text-red-400">{t('admin.dash.loadError')}</p>}
+      <StateBlock loading={dash.isLoading} error={dash.isError} onRetry={() => dash.refetch()} />
 
       {d && (
         <>
           {/* Indicadores */}
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Kpi icon="💰" label={t('admin.dash.kpi.revenue')} value={formatMoney(d.revenue, lang)}>
+          <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 xl:grid-cols-4">
+            <Kpi icon="receipt" label={t('admin.dash.kpi.revenue')} value={formatMoney(d.revenue, lang)}>
               <Delta current={d.revenue} previous={d.previous.revenue} range={range} />
             </Kpi>
-            <Kpi icon="🧾" label={t('admin.dash.kpi.orders')} value={String(d.orders)}>
+            <Kpi icon="products" label={t('admin.dash.kpi.orders')} value={String(d.orders)}>
               <Delta current={d.orders} previous={d.previous.orders} range={range} />
             </Kpi>
-            <Kpi icon="🎟️" label={t('admin.dash.kpi.avgTicket')} value={formatMoney(d.avgTicket, lang)}>
+            <Kpi icon="receipt" label={t('admin.dash.kpi.avgTicket')} value={formatMoney(d.avgTicket, lang)}>
               <Delta current={d.avgTicket} previous={prevAvg} range={range} />
             </Kpi>
-            <Kpi icon="☕" label={t('admin.dash.kpi.items')} value={String(d.itemsSold)} />
+            <Kpi icon="coffee" label={t('admin.dash.kpi.items')} value={String(d.itemsSold)} />
           </div>
 
           {/* Ventas por día (solo si el rango tiene más de un día) */}
@@ -155,7 +156,7 @@ export default function AdminHome() {
             <BarChart bars={hourBars} emptyText={t('admin.dash.noSales')} />
           </Card>
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid min-w-0 gap-4 xl:grid-cols-2">
             {/* Métodos de pago */}
             <Card title={t('admin.dash.byMethod')}>
               <ul className="space-y-4">
@@ -164,15 +165,15 @@ export default function AdminHome() {
                   return (
                     <li key={m.method}>
                       <div className="flex items-center justify-between text-sm">
-                        <span className="text-zinc-200">
+                        <span className="text-ink">
                           {METHOD_ICON[m.method]} {t(`waiter.methods.${m.method}`)}
                         </span>
-                        <span className="font-semibold text-zinc-100">
+                        <span className="font-semibold text-ink">
                           {formatMoney(m.amount, lang)}{' '}
-                          <span className="font-normal text-zinc-400">· {pct}%</span>
+                          <span className="font-normal text-muted">· {pct}%</span>
                         </span>
                       </div>
-                      <div className="mt-1.5 h-2 rounded-full bg-white/10">
+                      <div className="mt-1.5 h-2 rounded-full bg-overlay/10">
                         <div
                           className={`h-2 rounded-full ${METHOD_BAR[m.method]}`}
                           style={{ width: `${pct}%` }}
@@ -187,26 +188,26 @@ export default function AdminHome() {
             {/* Productos más vendidos */}
             <Card title={t('admin.dash.topProducts')}>
               {d.topProducts.length === 0 ? (
-                <p className="py-6 text-center text-sm text-zinc-400">{t('admin.dash.noSales')}</p>
+                <p className="py-6 text-center text-sm text-muted">{t('admin.dash.noSales')}</p>
               ) : (
                 <ol className="space-y-4">
                   {d.topProducts.map((p, i) => (
                     <li key={p.productId}>
                       <div className="flex items-center justify-between gap-3 text-sm">
-                        <span className="flex min-w-0 items-center gap-2 text-zinc-200">
-                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-bold text-caramelo">
+                        <span className="flex min-w-0 items-center gap-2 text-ink">
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-overlay/10 text-xs font-bold text-accent">
                             {i + 1}
                           </span>
                           <span className="truncate">{isEn ? p.nameEn : p.nameEs}</span>
                         </span>
-                        <span className="shrink-0 font-semibold text-zinc-100">
+                        <span className="shrink-0 font-semibold text-ink">
                           {t('admin.dash.units', { count: p.quantity })}{' '}
-                          <span className="font-normal text-zinc-400">
+                          <span className="font-normal text-muted">
                             · {formatMoney(p.revenue, lang)}
                           </span>
                         </span>
                       </div>
-                      <div className="mt-1.5 h-2 rounded-full bg-white/10">
+                      <div className="mt-1.5 h-2 rounded-full bg-overlay/10">
                         <div
                           className="h-2 rounded-full bg-caramelo"
                           style={{ width: `${maxQty > 0 ? (p.quantity / maxQty) * 100 : 0}%` }}

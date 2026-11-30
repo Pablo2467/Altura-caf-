@@ -87,8 +87,8 @@ export default function AdminProducts() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">{t('admin.products.title')}</h1>
-          <p className="text-zinc-400">
+          <h1 className="text-3xl font-semibold tracking-tight">{t('admin.products.title')}</h1>
+          <p className="text-muted">
             {t('admin.products.summary', { total: list.length, hidden: hiddenCount })}
           </p>
         </div>
@@ -98,7 +98,7 @@ export default function AdminProducts() {
             setEditing('new');
           }}
           disabled={cats.length === 0}
-          className="rounded-full bg-caramelo px-5 py-2 text-sm font-bold text-zinc-950 hover:brightness-110 disabled:opacity-50"
+          className="rounded-full bg-action px-5 py-2 text-sm font-bold text-on-action hover:brightness-110 disabled:opacity-50"
         >
           + {t('admin.products.new')}
         </button>
@@ -110,13 +110,13 @@ export default function AdminProducts() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t('admin.products.search')}
-          className="w-full rounded-full border border-white/15 bg-zinc-900 px-5 py-2.5 text-zinc-100 outline-none placeholder:text-zinc-600 focus:border-caramelo"
+          className="w-full rounded-full border border-line bg-surface px-5 py-2.5 text-ink outline-none placeholder:text-muted focus:border-caramelo"
         />
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="no-scrollbar flex gap-2 overflow-x-auto pb-2">
           <button
             onClick={() => setCat('all')}
             className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold ${
-              cat === 'all' ? 'bg-white text-zinc-900' : 'bg-white/10 text-zinc-300'
+              cat === 'all' ? 'bg-inverse text-on-inverse' : 'bg-overlay/10 text-muted'
             }`}
           >
             {t('all')}
@@ -126,7 +126,7 @@ export default function AdminProducts() {
               key={c.id}
               onClick={() => setCat(c.id)}
               className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold ${
-                cat === c.id ? 'bg-white text-zinc-900' : 'bg-white/10 text-zinc-300'
+                cat === c.id ? 'bg-inverse text-on-inverse' : 'bg-overlay/10 text-muted'
               }`}
             >
               {catName(c)}
@@ -136,36 +136,36 @@ export default function AdminProducts() {
       </div>
 
       {notice && (
-        <p className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300">{notice}</p>
+        <p className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-tone-red">{notice}</p>
       )}
-      {products.isError && <p className="text-red-400">{t('admin.products.loadError')}</p>}
+      {products.isError && <p className="text-tone-red">{t('admin.products.loadError')}</p>}
       {products.isSuccess && shown.length === 0 && (
-        <p className="text-zinc-400">{t('admin.products.empty')}</p>
+        <p className="text-muted">{t('admin.products.empty')}</p>
       )}
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid gap-3 xl:grid-cols-2">
         {shown.map((p) => (
           <article
             key={p.id}
-            className={`flex items-center gap-4 rounded-2xl border border-white/10 bg-zinc-900 p-4 transition ${
+            className={`flex min-w-0 flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface p-3 transition sm:p-4 ${
               p.available ? '' : 'opacity-60'
             }`}
           >
             {p.imageUrl ? (
               <img src={p.imageUrl} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover" />
             ) : (
-              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-white/5 text-2xl">
+              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-overlay/5 text-2xl">
                 ☕
               </span>
             )}
 
             <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold text-zinc-100">{nameOf(p)}</p>
-              <p className="text-xs text-zinc-400">{catName(p.category)}</p>
-              <p className="font-bold text-caramelo">{formatMoney(p.price, lang)}</p>
+              <p className="truncate font-semibold text-ink">{nameOf(p)}</p>
+              <p className="text-xs text-muted">{catName(p.category)}</p>
+              <p className="font-bold text-accent">{formatMoney(p.price, lang)}</p>
             </div>
 
-            <div className="flex flex-col items-end gap-2">
+            <div className="flex w-full flex-wrap items-center justify-end gap-2 min-[480px]:w-auto min-[480px]:flex-col min-[480px]:items-end">
               <button
                 role="switch"
                 aria-checked={p.available}
@@ -182,7 +182,7 @@ export default function AdminProducts() {
                   }`}
                 />
               </button>
-              <span className="text-[11px] text-zinc-400">
+              <span className="text-[11px] text-muted">
                 {p.available ? t('admin.products.visible') : t('admin.products.hidden')}
               </span>
               <div className="flex gap-2">
@@ -191,13 +191,13 @@ export default function AdminProducts() {
                     setFormError(null);
                     setEditing(p);
                   }}
-                  className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-zinc-200 hover:bg-white/20"
+                  className="rounded-full bg-overlay/10 px-3 py-1 text-xs font-semibold text-ink hover:bg-overlay/20"
                 >
                   ✏️ {t('admin.products.edit')}
                 </button>
                 <button
                   onClick={() => askDelete(p)}
-                  className="rounded-full bg-red-500/15 px-3 py-1 text-xs font-semibold text-red-300 hover:bg-red-500/25"
+                  className="rounded-full bg-red-500/15 px-3 py-1 text-xs font-semibold text-tone-red hover:bg-red-500/25"
                 >
                   🗑
                 </button>

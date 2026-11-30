@@ -18,7 +18,7 @@
   "retry": "Reintentar",
   "language": "Idioma",
   "conn": {
-    "offline": "Sin conexión a internet. Los cambios se sincronizarán al volver.",
+    "offline": "Sin conexión a internet. Verifica tu conexión antes de continuar.",
     "server": "No logramos conectar con el servidor. Reintentando…"
   },
   "login": {
@@ -139,7 +139,11 @@
     "dash": {
       "title": "Resumen de ventas",
       "subtitle": "Se actualiza solo cada 30 segundos",
-      "ranges": { "today": "Hoy", "7d": "7 días", "30d": "30 días" },
+      "ranges": {
+        "today": "Hoy",
+        "7d": "7 días",
+        "30d": "30 días"
+      },
       "kpi": {
         "revenue": "Ventas",
         "orders": "Pedidos pagados",
@@ -191,8 +195,8 @@
       "ready": "¡Listo!",
       "served": "Servida"
     },
-    "readyBanner_one": "{{count}} pedido listo para llevar",
-    "readyBanner_other": "{{count}} pedidos listos para llevar",
+    "readyBanner_one": "{{count}} mesa con pedido listo",
+    "readyBanner_other": "{{count}} mesas con pedidos listos",
     "seeReady": "Ver",
     "loadError": "No pudimos cargar las mesas",
     "notFound": "Mesa no encontrada",
@@ -248,5 +252,21 @@
     "loadError": "No pudimos cargar los pedidos",
     "actionError": "No se pudo actualizar el pedido. Es posible que otro compañero ya lo haya movido."
   },
-  "soon": "Este módulo se construye en los próximos pasos."
+  "soon": "Este módulo se construye en los próximos pasos.",
+  "ui": {
+    "theme": "Tema",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "workspace": "Espacio de trabajo",
+    "menuLabel": "CARTA DIGITAL",
+    "menuHint": "Explora nuestra carta y encuentra tu próximo favorito.",
+    "searchLabel": "Buscar productos",
+    "kitchenHint": "Centro de preparación",
+    "close": "Cerrar",
+    "tableLabel": "Mesa",
+    "liveUnavailable": "Sin actualización",
+    "liveLoading": "Actualizando…",
+    "occupied": "Ocupadas"
+  }
 }

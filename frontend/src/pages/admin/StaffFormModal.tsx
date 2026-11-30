@@ -23,12 +23,12 @@ interface Props {
 const ROLES: Role[] = ['WAITER', 'BARISTA', 'ADMIN'];
 
 const inputCls =
-  'w-full rounded-xl border border-white/15 bg-zinc-950 px-3 py-2 text-zinc-100 outline-none placeholder:text-zinc-600 focus:border-caramelo disabled:opacity-50';
+  'w-full rounded-xl border border-line bg-canvas px-3 py-2 text-ink outline-none placeholder:text-muted focus:border-caramelo disabled:opacity-50';
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block space-y-1">
-      <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{label}</span>
+      <span className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</span>
       {children}
     </label>
   );
@@ -68,7 +68,7 @@ export default function StaffFormModal({ member, isSelf, saving, error, onSave, 
       <form
         onSubmit={submit}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[92vh] w-full max-w-md space-y-4 overflow-y-auto rounded-3xl border border-white/10 bg-zinc-900 p-6"
+        className="max-h-[92vh] w-full max-w-md space-y-4 overflow-y-auto rounded-2xl border border-line bg-surface p-6"
       >
         <h2 className="text-xl font-bold">
           {member ? t('admin.staff.editTitle') : t('admin.staff.newTitle')}
@@ -104,7 +104,7 @@ export default function StaffFormModal({ member, isSelf, saving, error, onSave, 
               </option>
             ))}
           </select>
-          {isSelf && <p className="text-xs text-zinc-400">{t('admin.staff.roleLocked')}</p>}
+          {isSelf && <p className="text-xs text-muted">{t('admin.staff.roleLocked')}</p>}
         </Field>
 
         {!member && (
@@ -120,7 +120,7 @@ export default function StaffFormModal({ member, isSelf, saving, error, onSave, 
               <button
                 type="button"
                 onClick={() => setForm({ ...form, password: generatePassword() })}
-                className="shrink-0 rounded-xl bg-white/10 px-3 text-sm font-semibold text-zinc-200 hover:bg-white/20"
+                className="shrink-0 rounded-xl bg-overlay/10 px-3 text-sm font-semibold text-ink hover:bg-overlay/20"
               >
                 🎲 {t('admin.staff.generate')}
               </button>
@@ -128,20 +128,20 @@ export default function StaffFormModal({ member, isSelf, saving, error, onSave, 
           </Field>
         )}
 
-        {(localError || error) && <p className="text-sm text-red-400">{localError ?? error}</p>}
+        {(localError || error) && <p className="text-sm text-tone-red">{localError ?? error}</p>}
 
         <div className="flex justify-end gap-2 pt-2">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full border border-white/20 px-5 py-2 text-sm font-semibold text-zinc-300 hover:bg-white/10"
+            className="rounded-full border border-line px-5 py-2 text-sm font-semibold text-muted hover:bg-overlay/10"
           >
             {t('admin.staff.cancel')}
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="rounded-full bg-caramelo px-6 py-2 text-sm font-bold text-zinc-950 hover:brightness-110 disabled:opacity-50"
+            className="rounded-full bg-action px-6 py-2 text-sm font-bold text-on-action hover:brightness-110 disabled:opacity-50"
           >
             {saving ? t('admin.staff.saving') : t('admin.staff.save')}
           </button>
