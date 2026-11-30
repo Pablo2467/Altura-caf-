@@ -150,7 +150,7 @@ export default function AdminStaff() {
       )}
       {users.isError && <p className="text-red-400">{t('admin.staff.loadError')}</p>}
       {users.isSuccess && shown.length === 0 && (
-        <p className="text-zinc-500">{t('admin.staff.empty')}</p>
+        <p className="text-zinc-400">{t('admin.staff.empty')}</p>
       )}
 
       {/* Tarjetas */}
@@ -177,7 +177,7 @@ export default function AdminStaff() {
                     </span>
                   )}
                 </p>
-                <p className="truncate text-xs text-zinc-500">{m.email}</p>
+                <p className="truncate text-xs text-zinc-400">{m.email}</p>
                 <span
                   className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${ROLE_BADGE[m.role]}`}
                 >
@@ -203,7 +203,7 @@ export default function AdminStaff() {
                     }`}
                   />
                 </button>
-                <span className="text-[11px] text-zinc-500">
+                <span className="text-[11px] text-zinc-400">
                   {m.active ? t('admin.staff.active') : t('admin.staff.inactive')}
                 </span>
                 <div className="flex gap-2">

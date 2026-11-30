@@ -15,6 +15,12 @@
   "loading": "Cargando...",
   "error": "No pudimos cargar la información. Intenta de nuevo.",
   "staffAccess": "Acceso personal",
+  "retry": "Reintentar",
+  "language": "Idioma",
+  "conn": {
+    "offline": "Sin conexión a internet. Los cambios se sincronizarán al volver.",
+    "server": "No logramos conectar con el servidor. Reintentando…"
+  },
   "login": {
     "title": "Acceso del personal",
     "subtitle": "Ingresa con tu cuenta de Altura Café",
@@ -34,30 +40,35 @@
   },
   "admin": {
     "title": "Panel de administración",
-    "nav": { "dashboard": "Resumen", "products": "Productos", "staff": "Personal" , "database": "Base de datos" },
-  "db": {
-  "title": "Base de datos",
-  "subtitle": "Datos reales de PostgreSQL · solo lectura · se actualiza cada 5 segundos",
-  "engine": "Motor",
-  "database": "Base de datos",
-  "tables": "Tablas",
-  "records": "{{count}} registros",
-  "data": "Datos",
-  "structure": "Estructura",
-  "empty": "Esta tabla aún no tiene registros",
-  "column": "Columna",
-  "type": "Tipo",
-  "nullable": "Acepta nulos",
-  "key": "Llave",
-  "primaryKey": "Llave primaria",
-  "foreignKey": "Llave foránea",
-  "hiddenNote": "🔒 Las contraseñas se guardan cifradas (bcrypt) y no se muestran.",
-  "prev": "Anterior",
-  "next": "Siguiente",
-  "page": "Página {{page}} de {{pages}}",
-  "query": "Consulta",
-  "loadError": "No pudimos leer la base de datos"
-},
+    "nav": {
+      "dashboard": "Resumen",
+      "products": "Productos",
+      "staff": "Personal",
+      "database": "Base de datos"
+    },
+    "db": {
+      "title": "Base de datos",
+      "subtitle": "Datos reales de PostgreSQL · solo lectura · se actualiza cada 5 segundos",
+      "engine": "Motor",
+      "database": "Base de datos",
+      "tables": "Tablas",
+      "records": "{{count}} registros",
+      "data": "Datos",
+      "structure": "Estructura",
+      "empty": "Esta tabla aún no tiene registros",
+      "column": "Columna",
+      "type": "Tipo",
+      "nullable": "Acepta nulos",
+      "key": "Llave",
+      "primaryKey": "Llave primaria",
+      "foreignKey": "Llave foránea",
+      "hiddenNote": "🔒 Las contraseñas se guardan cifradas (bcrypt) y no se muestran.",
+      "prev": "Anterior",
+      "next": "Siguiente",
+      "page": "Página {{page}} de {{pages}}",
+      "query": "Consulta",
+      "loadError": "No pudimos leer la base de datos"
+    },
     "products": {
       "title": "Productos",
       "summary": "{{total}} productos · {{hidden}} ocultos",
@@ -135,7 +146,11 @@
         "avgTicket": "Ticket promedio",
         "items": "Productos vendidos"
       },
-      "vsPrev": { "today": "vs ayer", "7d": "vs 7 días anteriores", "30d": "vs 30 días anteriores" },
+      "vsPrev": {
+        "today": "vs ayer",
+        "7d": "vs 7 días anteriores",
+        "30d": "vs 30 días anteriores"
+      },
       "noPrevious": "Sin datos del periodo anterior",
       "byDay": "Ventas por día",
       "byHour": "Ventas por hora",
@@ -202,7 +217,11 @@
     "deliver": "Marcar como entregado",
     "delivering": "Entregando...",
     "payWith": "Método de pago",
-    "methods": { "CASH": "Efectivo", "CARD": "Tarjeta", "TRANSFER": "Transferencia" },
+    "methods": {
+      "CASH": "Efectivo",
+      "CARD": "Tarjeta",
+      "TRANSFER": "Transferencia"
+    },
     "charge": "Cobrar {{amount}}",
     "charging": "Cobrando...",
     "actionError": "No se pudo completar la acción. Revisa e intenta de nuevo."

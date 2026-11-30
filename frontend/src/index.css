@@ -1,14 +1,46 @@
 @import "tailwindcss";
 
 @theme {
+
   --color-crema: #faf6f0;
   --color-cafe: #6f4e37;
   --color-cafe-oscuro: #3e2a1e;
   --color-caramelo: #c8893b;
+
+  
+  --color-caramelo-ink: #8a5a1c;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   background-color: var(--color-crema);
   color: var(--color-cafe-oscuro);
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  
+  overflow-x: clip;
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--color-caramelo);
+  outline-offset: 2px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

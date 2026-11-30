@@ -6,10 +6,10 @@ import { apiGet, apiPatch, apiPost } from '../../services/api';
 import type { Category, OrderStatus, PaymentMethod, Product, TableOrderResponse } from '../../types';
 import { formatMoney } from '../../utils/format';
 import { TABLE_VISUALS, visualOfOrder } from '../../utils/tableStatus';
+import { METHOD_ICON } from '../../utils/payment';
 
 const STEPS = ['PENDING', 'PREPARING', 'READY', 'DELIVERED'] as const;
 const METHODS: PaymentMethod[] = ['CASH', 'CARD', 'TRANSFER'];
-const METHOD_ICON: Record<PaymentMethod, string> = { CASH: '💵', CARD: '💳', TRANSFER: '📲' };
 
 function Progress({ status }: { status: OrderStatus }) {
   const { t } = useTranslation();
@@ -22,7 +22,7 @@ function Progress({ status }: { status: OrderStatus }) {
         return (
           <li key={s} className="flex flex-1 flex-col items-center gap-1 text-center">
             <span className={`h-2 w-full rounded-full ${done ? v.bar : 'bg-white/10'}`} />
-            <span className={`text-[11px] font-semibold ${done ? v.number : 'text-zinc-500'}`}>
+            <span className={`text-[11px] font-semibold ${done ? v.number : 'text-zinc-400'}`}>
               {t(`waiter.progress.${s}`)}
             </span>
           </li>
@@ -264,7 +264,7 @@ export default function TableOrder() {
             {/* Ya pedido */}
             {order && (
               <div>
-                <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-zinc-500">
+                <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-zinc-400">
                   {t('waiter.alreadyOrdered')}
                 </h3>
                 <ul className="space-y-1.5 text-sm">
@@ -272,7 +272,7 @@ export default function TableOrder() {
                     <li key={i.id} className="flex justify-between gap-3">
                       <span>
                         {i.quantity}× {nameOf(i.product)}
-                        {i.notes && <em className="block text-xs text-zinc-500">{i.notes}</em>}
+                        {i.notes && <em className="block text-xs text-zinc-400">{i.notes}</em>}
                       </span>
                       <span className="text-zinc-300">
                         {formatMoney(i.quantity * i.unitPrice, lang)}
@@ -289,11 +289,11 @@ export default function TableOrder() {
 
             {/* Nuevo pedido */}
             <div>
-              <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-zinc-500">
+              <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-zinc-400">
                 {t('waiter.newOrder')}
               </h3>
               {cartLines.length === 0 ? (
-                <p className="text-sm text-zinc-500">{t('waiter.emptyCart')}</p>
+                <p className="text-sm text-zinc-400">{t('waiter.emptyCart')}</p>
               ) : (
                 <>
                   <ul className="space-y-3">
@@ -358,7 +358,7 @@ export default function TableOrder() {
 
             {order?.status === 'DELIVERED' && (
               <div className="space-y-3 border-t border-white/10 pt-4">
-                <h3 className="text-xs font-bold uppercase tracking-wide text-zinc-500">
+                <h3 className="text-xs font-bold uppercase tracking-wide text-zinc-400">
                   {t('waiter.payWith')}
                 </h3>
                 <div className="grid grid-cols-3 gap-2">

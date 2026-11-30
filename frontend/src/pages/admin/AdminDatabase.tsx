@@ -7,7 +7,7 @@ import type { DbColumn, DbOverview, DbTableData } from '../../types';
 type View = 'data' | 'structure';
 
 function Cell({ value, column, lang }: { value: unknown; column: DbColumn; lang?: string }) {
-  if (column.hidden) return <span className="text-zinc-500">🔒 ••••••••</span>;
+  if (column.hidden) return <span className="text-zinc-400">🔒 ••••••••</span>;
   if (value === null || value === undefined) {
     return <span className="italic text-zinc-600">NULL</span>;
   }
@@ -15,7 +15,7 @@ function Cell({ value, column, lang }: { value: unknown; column: DbColumn; lang?
     return value ? (
       <span className="font-bold text-emerald-400">true</span>
     ) : (
-      <span className="font-bold text-zinc-500">false</span>
+      <span className="font-bold text-zinc-400">false</span>
     );
   }
   if (column.kind === 'enum') {
@@ -165,7 +165,7 @@ export default function AdminDatabase() {
               </tbody>
             </table>
             {table.rows.length === 0 && (
-              <p className="px-4 py-6 text-center text-zinc-500">{t('admin.db.empty')}</p>
+              <p className="px-4 py-6 text-center text-zinc-400">{t('admin.db.empty')}</p>
             )}
           </div>
 
@@ -189,7 +189,7 @@ export default function AdminDatabase() {
               </button>
             </div>
           </div>
-          {hasHidden && <p className="text-xs text-zinc-500">{t('admin.db.hiddenNote')}</p>}
+          {hasHidden && <p className="text-xs text-zinc-400">{t('admin.db.hiddenNote')}</p>}
         </div>
       )}
 
