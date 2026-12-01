@@ -11,7 +11,7 @@ import { ProductsModule } from './products/products.module.js';
 import { UsersModule } from './users/users.module.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { DatabaseModule } from './database/database.module.js';
-
+import { RushModule } from './rush/rush.module.js';
 
 @Module({
   imports: [
@@ -25,6 +25,7 @@ import { DatabaseModule } from './database/database.module.js';
     UsersModule,
     ReportsModule,
     DatabaseModule,
+    RushModule,
   ],
   controllers: [AppController],
   providers: [AppService],

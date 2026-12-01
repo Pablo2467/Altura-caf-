@@ -12,14 +12,8 @@ const slug = (s: string) =>
     .replace(/^-|-$/g, '');
 
 async function main() {
-
-  if (
-    process.env.SEED_CONFIRM !==
-    'CONFIRMAR_BASE_VACIA'
-  ) {
-    throw new Error(
-      'Carga inicial bloqueada: requiere confirmación.'
-    );
+  if (process.env.SEED_CONFIRM !== 'CONFIRMAR_BASE_VACIA') {
+    throw new Error('Carga inicial bloqueada: requiere confirmación.');
   }
 
   const requiredPasswords = [
@@ -28,16 +22,11 @@ async function main() {
     process.env.SEED_BARISTA_PASSWORD,
   ];
 
-  if (
-    requiredPasswords.some(
-      (password) => !password || password.length < 12,
-    )
-  ) {
-    throw new Error(
-      'Configura contraseñas de al menos 12 caracteres.'
-    );
+  if (requiredPasswords.some((password) => !password || password.length < 12)) {
+    throw new Error('Configura contraseñas de al menos 12 caracteres.');
   }
 
+  await prisma.serviceTask.deleteMany();
   await prisma.payment.deleteMany();
   await prisma.orderItem.deleteMany();
   await prisma.order.deleteMany();
@@ -87,7 +76,7 @@ async function main() {
       })),
     });
   }
-  
+
   const users: {
     name: string;
     email: string;

@@ -42,9 +42,23 @@ export interface LoginResponse {
   user: AuthUser;
 }
 
-export type TableStatus = 'AVAILABLE' | 'OCCUPIED';
-export type OrderStatus = 'PENDING' | 'PREPARING' | 'READY' | 'DELIVERED' | 'PAID' | 'CANCELLED';
-export type PaymentMethod = 'CASH' | 'CARD' | 'TRANSFER';
+export type TableStatus =
+  | 'AVAILABLE'
+  | 'OCCUPIED'
+  | 'CLEANING';
+
+export type OrderStatus =
+  | 'PENDING'
+  | 'PREPARING'
+  | 'READY'
+  | 'DELIVERED'
+  | 'PAID'
+  | 'CANCELLED';
+
+export type PaymentMethod =
+  | 'CASH'
+  | 'CARD'
+  | 'TRANSFER';
 
 export interface TableSummary {
   id: number;
@@ -72,7 +86,11 @@ export interface OrderDetail {
 }
 
 export interface TableOrderResponse {
-  table: { id: number; number: number; status: TableStatus };
+  table: {
+    id: number;
+    number: number;
+    status: TableStatus;
+  };
   order: OrderDetail | null;
   total: number;
 }
@@ -81,7 +99,10 @@ export interface BaristaOrderItem {
   id: number;
   quantity: number;
   notes: string | null;
-  product: { nameEs: string; nameEn: string };
+  product: {
+    nameEs: string;
+    nameEn: string;
+  };
 }
 
 export interface BaristaOrder {
@@ -90,8 +111,15 @@ export interface BaristaOrder {
   notes: string | null;
   createdAt: string;
   updatedAt: string;
-  table: { number: number };
-  waiter: { name: string };
+
+  table: {
+    number: number;
+  };
+
+  waiter: {
+    name: string;
+  };
+
   items: BaristaOrderItem[];
 }
 
@@ -105,7 +133,11 @@ export interface AdminCategory {
 export interface AdminProduct extends Product {
   available: boolean;
   categoryId: number;
-  category: { id: number; nameEs: string; nameEn: string };
+  category: {
+    id: number;
+    nameEs: string;
+    nameEn: string;
+  };
 }
 
 export interface StaffMember {
@@ -126,8 +158,18 @@ export interface DashboardData {
   orders: number;
   avgTicket: number;
   itemsSold: number;
-  previous: { revenue: number; orders: number };
-  byMethod: { method: PaymentMethod; amount: number; count: number }[];
+
+  previous: {
+    revenue: number;
+    orders: number;
+  };
+
+  byMethod: {
+    method: PaymentMethod;
+    amount: number;
+    count: number;
+  }[];
+
   topProducts: {
     productId: number;
     nameEs: string;
@@ -135,8 +177,18 @@ export interface DashboardData {
     quantity: number;
     revenue: number;
   }[];
-  byHour: { hour: number; orders: number; revenue: number }[];
-  byDay: { date: string; orders: number; revenue: number }[];
+
+  byHour: {
+    hour: number;
+    orders: number;
+    revenue: number;
+  }[];
+
+  byDay: {
+    date: string;
+    orders: number;
+    revenue: number;
+  }[];
 }
 
 export interface SaleItem {
@@ -193,4 +245,44 @@ export interface DbTableData {
   page: number;
   pages: number;
   pageSize: number;
+}
+
+export type ServiceTaskType =
+  | 'ATTENTION'
+  | 'DELIVER_ORDER'
+  | 'REQUEST_BILL'
+  | 'CLEAN_TABLE';
+
+export type ServiceTaskStatus =
+  | 'OPEN'
+  | 'CLAIMED'
+  | 'DONE'
+  | 'CANCELLED';
+
+export interface ServiceTask {
+  id: number;
+  type: ServiceTaskType;
+  status: ServiceTaskStatus;
+  createdAt: string;
+  assignedAt: string | null;
+  assignedToId: number | null;
+
+  assignedTo: {
+    id: number;
+    name: string;
+  } | null;
+
+  ageMinutes: number;
+  priority: number;
+  urgent: boolean;
+
+  order: {
+    id: number;
+    status: OrderStatus;
+
+    table: {
+      id: number;
+      number: number;
+    };
+  };
 }

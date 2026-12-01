@@ -1,22 +1,31 @@
-import { ConflictException, Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-import { OrderStatus } from '@prisma/client';
+import { ConflictException, Injectable } from '@nestjs/common';
+import { OrderStatus, ServiceTaskType } from '@prisma/client';
+
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { StaffUser } from '../orders/orders.service.js';
 
-const QUEUE = [OrderStatus.PENDING, OrderStatus.PREPARING, OrderStatus.READY];
+import {
+  branchOf,
+  lockOrder,
+  ensureTask,
+} from '../rush/rush.helpers.js';
+
+const QUEUE = [
+  OrderStatus.PENDING,
+  OrderStatus.PREPARING,
+  OrderStatus.READY,
+];
 
 @Injectable()
 export class BaristaService {
-  constructor(private prisma: PrismaService) {}
-
-  private branchOf(user: StaffUser): number {
-    if (!user.branchId) throw new BadRequestException('El usuario no tiene sede asignada');
-    return user.branchId;
-  }
+  constructor(private readonly prisma: PrismaService) {}
 
   list(user: StaffUser) {
     return this.prisma.order.findMany({
-      where: { branchId: this.branchOf(user), status: { in: QUEUE } },
+      where: {
+        branchId: branchOf(user),
+        status: { in: QUEUE },
+      },
       orderBy: { updatedAt: 'asc' },
       select: {
         id: true,
@@ -24,15 +33,27 @@ export class BaristaService {
         notes: true,
         createdAt: true,
         updatedAt: true,
-        table: { select: { number: true } },
-        waiter: { select: { name: true } },
+
+        table: {
+          select: { number: true },
+        },
+
+        waiter: {
+          select: { name: true },
+        },
+
         items: {
           orderBy: { id: 'asc' },
           select: {
             id: true,
             quantity: true,
             notes: true,
-            product: { select: { nameEs: true, nameEn: true } },
+            product: {
+              select: {
+                nameEs: true,
+                nameEn: true,
+              },
+            },
           },
         },
       },
@@ -40,35 +61,60 @@ export class BaristaService {
   }
 
   start(orderId: number, user: StaffUser) {
-    return this.move(orderId, user, OrderStatus.PENDING, OrderStatus.PREPARING);
+    return this.move(
+      orderId,
+      user,
+      OrderStatus.PENDING,
+      OrderStatus.PREPARING,
+    );
   }
 
   markReady(orderId: number, user: StaffUser) {
-    return this.move(orderId, user, OrderStatus.PREPARING, OrderStatus.READY);
+    return this.move(
+      orderId,
+      user,
+      OrderStatus.PREPARING,
+      OrderStatus.READY,
+    );
   }
 
-  private async move(orderId: number, user: StaffUser, from: OrderStatus, to: OrderStatus) {
-    const branchId = this.branchOf(user);
+  private async move(
+    orderId: number,
+    user: StaffUser,
+    from: OrderStatus,
+    to: OrderStatus,
+  ) {
+    const branchId = branchOf(user);
 
-    const { count } = await this.prisma.order.updateMany({
-      where: { id: orderId, branchId, status: from },
-      data: { status: to },
-    });
+    return this.prisma.$transaction(async (tx) => {
+      const order = await lockOrder(tx, orderId, branchId);
 
-    if (count === 0) {
-      const current = await this.prisma.order.findFirst({
-        where: { id: orderId, branchId },
-        select: { status: true },
+      if (order.status !== from) {
+        throw new ConflictException(
+          `El pedido está en estado ${order.status}; no se puede pasar a ${to}`,
+        );
+      }
+
+      const updated = await tx.order.update({
+        where: { id: orderId },
+        data: { status: to },
+        select: {
+          id: true,
+          status: true,
+          updatedAt: true,
+        },
       });
-      if (!current) throw new NotFoundException('Pedido no encontrado');
-      throw new ConflictException(
-        `El pedido está en estado ${current.status}; no se puede pasar a ${to}`,
-      );
-    }
 
-    return this.prisma.order.findUnique({
-      where: { id: orderId },
-      select: { id: true, status: true, updatedAt: true },
+      if (to === OrderStatus.READY) {
+        await ensureTask(
+          tx,
+          orderId,
+          ServiceTaskType.DELIVER_ORDER,
+          user.id,
+        );
+      }
+
+      return updated;
     });
   }
 }
