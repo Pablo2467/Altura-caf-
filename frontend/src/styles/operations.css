@@ -1,0 +1,337 @@
+.kg-ops .kg-free {
+  --kg-play-bg: #22c55e;
+  --kg-play-fill: #166534;
+  --kg-play-ink: #052e16;
+  --kg-play-muted: #052e16;
+  --kg-play-edge: #15803d;
+  --kg-play-fill-ink: #ffffff;
+}
+
+.kg-ops .kg-pending {
+  --kg-play-bg: #fbbf24;
+  --kg-play-fill: #92400e;
+  --kg-play-ink: #422006;
+  --kg-play-muted: #422006;
+  --kg-play-edge: #b45309;
+  --kg-play-fill-ink: #ffffff;
+}
+
+.kg-ops .kg-preparing {
+  --kg-play-bg: #2563eb;
+  --kg-play-fill: #1e40af;
+  --kg-play-ink: #ffffff;
+  --kg-play-muted: #ffffff;
+  --kg-play-edge: #1e3a8a;
+  --kg-play-fill-ink: #ffffff;
+}
+
+.kg-ops .kg-ready {
+  --kg-play-bg: #7c3aed;
+  --kg-play-fill: #5b21b6;
+  --kg-play-ink: #ffffff;
+  --kg-play-muted: #ffffff;
+  --kg-play-edge: #4c1d95;
+  --kg-play-fill-ink: #ffffff;
+}
+
+.kg-ops .kg-served {
+  --kg-play-bg: #475569;
+  --kg-play-fill: #334155;
+  --kg-play-ink: #ffffff;
+  --kg-play-muted: #ffffff;
+  --kg-play-edge: #1e293b;
+  --kg-play-fill-ink: #ffffff;
+}
+
+.kg-ops .kg-urgent {
+  --kg-play-bg: #dc2626;
+  --kg-play-fill: #991b1b;
+  --kg-play-ink: #ffffff;
+  --kg-play-muted: #ffffff;
+  --kg-play-edge: #7f1d1d;
+  --kg-play-fill-ink: #ffffff;
+}
+
+.kg-ops .kg-gold {
+  --kg-play-bg: #e5b577;
+  --kg-play-fill: #784713;
+  --kg-play-ink: #422006;
+  --kg-play-muted: #422006;
+  --kg-play-edge: #a16207;
+  --kg-play-fill-ink: #ffffff;
+}
+
+
+.kg-ops .kg-play-card {
+  position: relative;
+  isolation: isolate;
+
+  background: var(--kg-play-bg);
+  color: var(--kg-play-ink);
+
+  border: 1px solid var(--kg-play-edge);
+
+  box-shadow:
+    0 5px 0 var(--kg-play-edge),
+    0 8px 20px rgb(0 0 0 / 0.12);
+
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.kg-ops button.kg-play-card {
+  cursor: pointer;
+}
+
+
+.kg-ops .kg-play-kpi {
+  background: var(--kg-play-bg);
+  color: var(--kg-play-ink);
+
+  border: 1px solid var(--kg-play-edge);
+
+  box-shadow:
+    0 4px 0 var(--kg-play-edge),
+    0 8px 18px rgb(0 0 0 / 0.08);
+}
+
+.kg-ops .kg-play-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+
+  background: var(--kg-play-fill);
+  color: var(--kg-play-fill-ink);
+
+  border: 1px solid rgb(0 0 0 / 0.08);
+  border-radius: 0.85rem;
+
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.10);
+}
+
+
+.kg-ops .kg-play-ink {
+  color: var(--kg-play-ink);
+}
+
+.kg-ops .kg-play-muted {
+  color: var(--kg-play-muted);
+}
+
+
+.kg-ops .kg-play-badge {
+  background: var(--kg-play-fill);
+  color: var(--kg-play-fill-ink);
+
+  border: 1px solid rgb(0 0 0 / 0.08);
+
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+
+.kg-ops .kg-play-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--kg-play-fill);
+  color: var(--kg-play-fill-ink);
+
+  border: 1px solid rgb(0 0 0 / 0.12);
+
+  box-shadow:
+    0 3px 0 rgb(0 0 0 / 0.25),
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+
+  font-weight: 700;
+
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    filter 150ms ease;
+}
+
+.kg-ops button.kg-play-action {
+  cursor: pointer;
+}
+
+.kg-ops button.kg-play-action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.kg-ops .kg-play-chip {
+  background: var(--kg-play-bg);
+  color: var(--kg-play-ink);
+
+  border: 1px solid var(--kg-play-edge);
+
+  font-weight: 600;
+
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+
+  cursor: pointer;
+}
+
+.kg-ops .kg-play-chip[aria-pressed='true'] {
+  background: var(--kg-play-fill);
+  color: var(--kg-play-fill-ink);
+
+  box-shadow:
+    inset 0 0 0 2px #ffffff,
+    0 3px 0 var(--kg-play-edge);
+
+  font-weight: 800;
+}
+
+.kg-ops .kg-play-divider {
+  border-color: color-mix(
+    in srgb,
+    var(--kg-play-edge) 65%,
+    transparent
+  );
+}
+
+.kg-ops .kg-play-column {
+  background: linear-gradient(
+    180deg,
+    color-mix(
+      in srgb,
+      var(--kg-play-bg) 12%,
+      var(--ui-surface)
+    ),
+    var(--ui-surface) 70%
+  );
+
+  border: 1px solid color-mix(
+    in srgb,
+    var(--kg-play-bg) 35%,
+    var(--ui-line)
+  );
+}
+
+.kg-ops .kg-play-heading {
+  background: var(--kg-play-bg);
+  color: var(--kg-play-ink);
+
+  border: 1px solid var(--kg-play-edge);
+
+  box-shadow:
+    0 4px 0 var(--kg-play-edge);
+}
+
+/* Contador de pedidos */
+
+.kg-ops .kg-play-heading > span:last-child {
+  background: var(--kg-play-fill);
+  color: var(--kg-play-fill-ink);
+
+  border-color: transparent;
+}
+
+.kg-ops .kg-play-item {
+  background: color-mix(
+    in srgb,
+    var(--kg-play-bg) 95%,
+    var(--kg-play-fill) 5%
+  );
+
+  color: var(--kg-play-ink);
+
+  border: 1px solid color-mix(
+    in srgb,
+    var(--kg-play-edge) 55%,
+    transparent
+  );
+
+  border-radius: 0.85rem;
+}
+
+.kg-ops .kg-play-note {
+  background: #fef3c7;
+  color: #713f12;
+
+  border: 1px solid #d97706;
+
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .kg-ops button.kg-play-card:hover:not(:disabled) {
+    transform: translateY(-2px);
+
+    box-shadow:
+      0 7px 0 var(--kg-play-edge),
+      0 12px 25px rgb(0 0 0 / 0.16);
+  }
+
+  .kg-ops button.kg-play-action:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+
+  .kg-ops .kg-play-chip:hover {
+    background: var(--kg-play-fill);
+    color: var(--kg-play-fill-ink);
+  }
+}
+
+.kg-ops button.kg-play-card:active:not(:disabled) {
+  transform: translateY(4px);
+
+  box-shadow:
+    0 1px 0 var(--kg-play-edge),
+    0 3px 8px rgb(0 0 0 / 0.08);
+}
+
+.kg-ops button.kg-play-action:active:not(:disabled) {
+  transform: translateY(2px);
+
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.25);
+}
+
+.kg-ops .kg-play-chip:active {
+  transform: translateY(1px);
+}
+
+
+.kg-ops button.kg-play-card:focus-visible,
+.kg-ops button.kg-play-chip:focus-visible {
+  outline: 3px solid var(--ui-ink);
+  outline-offset: 3px;
+}
+
+.kg-ops button.kg-play-action:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+
+  box-shadow:
+    0 0 0 6px #111827;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .kg-ops button.kg-play-card,
+  .kg-ops button.kg-play-action,
+  .kg-ops button.kg-play-chip {
+    transition: none;
+  }
+
+  .kg-ops button.kg-play-card:hover,
+  .kg-ops button.kg-play-card:active,
+  .kg-ops button.kg-play-action:active,
+  .kg-ops button.kg-play-chip:active {
+    transform: none;
+  }
+
+  .kg-ops .animate-spin {
+    animation: none;
+  }
+}

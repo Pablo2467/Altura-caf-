@@ -1,14 +1,26 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
 import { useTranslation } from "react-i18next";
+
 import { apiGet, apiPatch } from "../../services/api";
+
 import { useAuthStore } from "../../stores/authStore";
+
 import type { BaristaOrder, OrderStatus } from "../../types";
+
 import { minutesSince } from "../../utils/format";
+
 import { TABLE_VISUALS, visualOfOrder } from "../../utils/tableStatus";
+
 import StateBlock from "../../components/StateBlock";
+
 import Icon from "../../components/Icon";
 
 import type { IconName } from "../../components/Icon";
+
+/* ============================================
+   CONFIGURACIÓN DEL TABLERO
+   ============================================ */
 
 type Column = Extract<OrderStatus, "PENDING" | "PREPARING" | "READY">;
 
@@ -23,10 +35,6 @@ const COLUMN_ICONS: Record<Column, IconName> = {
   PREPARING: "coffee",
   READY: "check",
 };
-
-/* =========================================
-   PROPIEDADES DE UNA COMANDA
-   ========================================= */
 
 interface CardProps {
   order: BaristaOrder;
@@ -53,71 +61,75 @@ function OrderCard({ order, isEn, busy, processing, onAdvance }: CardProps) {
 
   const cardClass = urgent ? "kg-urgent kg-play-card" : v.filledCard;
 
+  const statusIcon: IconName =
+    order.status === "PENDING"
+      ? "clock"
+      : order.status === "PREPARING"
+        ? "coffee"
+        : "check";
+
   return (
     <article
       aria-busy={processing}
       className={`${cardClass} min-w-0 rounded-2xl p-3 sm:p-4`}
     >
-      {/* =================================
+      {/* =====================================
           CABECERA DE LA COMANDA
-          ================================= */}
+          ===================================== */}
 
       <header className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <span className="kg-play-icon mb-3 size-10">
-            <Icon
-              name={
-                urgent
-                  ? "clock"
-                  : (COLUMN_ICONS[order.status as Column] ?? "coffee")
-              }
-              className="size-5"
-            />
-          </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="kg-play-icon size-10">
+              <Icon name={statusIcon} className="size-5" />
+            </span>
 
-          <p className="kg-play-muted text-[10px] font-bold uppercase tracking-widest">
-            {t("ui.tableLabel")}
-          </p>
+            <div className="min-w-0">
+              <p className="kg-play-muted text-[10px] font-bold uppercase tracking-widest">
+                {t("ui.tableLabel")}
+              </p>
 
-          <p className="kg-play-ink mt-1 text-4xl font-extrabold leading-none tracking-tight tabular-nums sm:text-5xl">
-            {String(order.table.number).padStart(2, "0")}
-          </p>
+              <p className="kg-play-ink mt-1 text-4xl font-extrabold leading-none tracking-tight tabular-nums">
+                {String(order.table.number).padStart(2, "0")}
+              </p>
+            </div>
+          </div>
 
-          <p className="kg-play-muted mt-2 break-words text-xs font-medium">
+          <p className="kg-play-muted mt-3 break-words text-xs font-semibold">
             {t("barista.waiter", {
               name: order.waiter.name,
             })}
           </p>
         </div>
 
-        {/* Tiempo del pedido */}
+        {/* ===================================
+            TEMPORIZADOR
+            =================================== */}
 
         <div className="flex shrink-0 flex-col items-end gap-2">
-          <span className="kg-play-badge inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm tabular-nums">
+          <span className="kg-play-badge inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-sm tabular-nums">
             <Icon name="clock" className="size-4" />
 
-            {t("barista.min", {
-              min,
-            })}
+            {t("barista.min", { min })}
           </span>
 
           {urgent && (
-            <span className="kg-play-ink max-w-28 text-right text-[11px] font-bold">
+            <span className="kg-play-ink max-w-28 text-right text-[11px] font-bold leading-relaxed">
               {t("premium.urgent")}
             </span>
           )}
         </div>
       </header>
 
-      {/* =================================
+      {/* =====================================
           PRODUCTOS DEL PEDIDO
-          ================================= */}
+          ===================================== */}
 
-      <ul className="kg-play-divider mt-4 space-y-2 border-t pt-4">
+      <ul className="kg-play-divider mt-4 space-y-2 border-t pt-3">
         {order.items.map((item) => (
           <li
             key={item.id}
-            className="kg-play-item flex items-start gap-3 rounded-xl p-3"
+            className="kg-play-item flex items-start gap-3 rounded-xl p-2.5 sm:p-3"
           >
             {/* Cantidad */}
 
@@ -125,15 +137,17 @@ function OrderCard({ order, isEn, busy, processing, onAdvance }: CardProps) {
               {item.quantity}×
             </span>
 
-            {/* Información */}
+            {/* Nombre del producto */}
 
             <div className="min-w-0 flex-1 self-center">
               <p className="kg-play-ink break-words text-sm font-bold leading-relaxed sm:text-base">
                 {isEn ? item.product.nameEn : item.product.nameEs}
               </p>
 
+              {/* Observaciones individuales */}
+
               {item.notes && (
-                <p className="kg-play-note mt-2 break-words rounded-lg px-2 py-1 text-xs font-semibold">
+                <p className="kg-play-note mt-2 break-words rounded-lg px-2 py-1 text-xs">
                   “{item.notes}”
                 </p>
               )}
@@ -142,14 +156,14 @@ function OrderCard({ order, isEn, busy, processing, onAdvance }: CardProps) {
         ))}
       </ul>
 
-      {/* =================================
+      {/* =====================================
           OBSERVACIONES GENERALES
-          ================================= */}
+          ===================================== */}
 
       {order.notes && (
         <div className="kg-play-note mt-3 rounded-xl p-3 text-sm">
           <div className="mb-1 flex items-center gap-2 font-bold">
-            <Icon name="receipt" className="size-4" />
+            <Icon name="receipt" className="size-4 shrink-0" />
 
             {t("barista.orderNote")}
           </div>
@@ -158,9 +172,9 @@ function OrderCard({ order, isEn, busy, processing, onAdvance }: CardProps) {
         </div>
       )}
 
-      {/* =================================
-          ACCIONES OPERATIVAS
-          ================================= */}
+      {/* =====================================
+          ACCIÓN: COMENZAR PREPARACIÓN
+          ===================================== */}
 
       {order.status === "PENDING" && (
         <button
@@ -171,12 +185,16 @@ function OrderCard({ order, isEn, busy, processing, onAdvance }: CardProps) {
         >
           <Icon
             name={processing ? "refresh" : "coffee"}
-            className={`size-5 ${processing ? "animate-spin" : ""}`}
+            className={`size-5 shrink-0 ${processing ? "animate-spin" : ""}`}
           />
 
           {processing ? t("premium.processing") : t("barista.start")}
         </button>
       )}
+
+      {/* =====================================
+          ACCIÓN: FINALIZAR PREPARACIÓN
+          ===================================== */}
 
       {order.status === "PREPARING" && (
         <button
@@ -187,14 +205,16 @@ function OrderCard({ order, isEn, busy, processing, onAdvance }: CardProps) {
         >
           <Icon
             name={processing ? "refresh" : "check"}
-            className={`size-5 ${processing ? "animate-spin" : ""}`}
+            className={`size-5 shrink-0 ${processing ? "animate-spin" : ""}`}
           />
 
           {processing ? t("premium.processing") : t("barista.markReady")}
         </button>
       )}
 
-      {/* Pedido esperando entrega */}
+      {/* =====================================
+          ESTADO: ESPERANDO ENTREGA
+          ===================================== */}
 
       {order.status === "READY" && (
         <div className="kg-play-badge mt-4 flex min-h-12 items-center justify-center gap-2 rounded-xl p-3 text-center text-sm">
@@ -207,9 +227,9 @@ function OrderCard({ order, isEn, busy, processing, onAdvance }: CardProps) {
   );
 }
 
-/* =========================================
+/* ============================================
    PANEL PRINCIPAL DEL BARISTA
-   ========================================= */
+   ============================================ */
 
 export default function BaristaHome() {
   const { t, i18n } = useTranslation();
@@ -220,9 +240,9 @@ export default function BaristaHome() {
 
   const qc = useQueryClient();
 
-  /* =================================
+  /* ==========================================
      CONSULTA DE PEDIDOS
-     ================================= */
+     ========================================== */
 
   const orders = useQuery({
     queryKey: ["barista-orders"],
@@ -232,9 +252,9 @@ export default function BaristaHome() {
     refetchInterval: 4000,
   });
 
-  /* =================================
-     CAMBIO DE ESTADO
-     ================================= */
+  /* ==========================================
+     MUTACIÓN DE ESTADOS
+     ========================================== */
 
   const advance = useMutation({
     mutationFn: ({ id, action }: { id: number; action: Action }) =>
@@ -246,9 +266,9 @@ export default function BaristaHome() {
       }),
   });
 
-  /* =================================
+  /* ==========================================
      CLASIFICACIÓN DE PEDIDOS
-     ================================= */
+     ========================================== */
 
   const list = orders.data ?? [];
 
@@ -260,14 +280,20 @@ export default function BaristaHome() {
           new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime(),
       );
 
+  const grouped = {
+    PENDING: byStatus("PENDING"),
+    PREPARING: byStatus("PREPARING"),
+    READY: byStatus("READY"),
+  };
+
   return (
-    <div className="space-y-5 sm:space-y-7">
-      {/* =================================
+    <div className="kg-ops min-w-0 space-y-5 sm:space-y-6">
+      {/* =====================================
           ENCABEZADO
-          ================================= */}
+          ===================================== */}
 
       <header className="kg-header flex flex-wrap items-end justify-between gap-4">
-        <div>
+        <div className="min-w-0">
           <p className="kg-eyebrow mb-2">{t("premium.production")}</p>
 
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
@@ -282,7 +308,7 @@ export default function BaristaHome() {
           </p>
         </div>
 
-        {/* Conexión y actualización */}
+        {/* Actualización */}
 
         <div className="flex flex-wrap items-center gap-2">
           <span
@@ -290,7 +316,8 @@ export default function BaristaHome() {
             className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-2 text-xs text-muted"
           >
             <span
-              className={`size-2 rounded-full ${
+              aria-hidden="true"
+              className={`size-2 shrink-0 rounded-full ${
                 orders.isError
                   ? "bg-red-500"
                   : orders.isSuccess
@@ -322,26 +349,30 @@ export default function BaristaHome() {
         </div>
       </header>
 
-      {/* =================================
+      {/* =====================================
           INDICADORES DE PRODUCCIÓN
-          ================================= */}
+          ===================================== */}
 
       <div className="grid grid-cols-3 gap-2 pb-1 sm:gap-4">
         {COLUMNS.map((col) => {
           const kind = visualOfOrder(col);
 
+          const items = grouped[col];
+
           return (
             <div
               key={col}
-              className={`kg-play-kpi kg-${kind} min-w-0 rounded-xl p-3 sm:rounded-2xl sm:p-5`}
+              className={`kg-play-kpi kg-${kind} min-w-0 rounded-xl p-3 sm:rounded-2xl sm:p-4`}
             >
-              <span className="kg-play-icon size-9 sm:size-11">
-                <Icon name={COLUMN_ICONS[col]} className="size-5" />
-              </span>
+              <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-4">
+                <span className="kg-play-icon size-8 sm:size-11">
+                  <Icon name={COLUMN_ICONS[col]} className="size-5" />
+                </span>
 
-              <p className="kg-play-ink mt-3 text-3xl font-extrabold leading-none tracking-tight tabular-nums sm:text-4xl">
-                {orders.isSuccess ? byStatus(col).length : "–"}
-              </p>
+                <p className="kg-play-ink text-2xl font-extrabold leading-none tracking-tight tabular-nums sm:text-3xl">
+                  {orders.isSuccess ? items.length : "–"}
+                </p>
+              </div>
 
               <p className="kg-play-muted mt-2 break-words text-[11px] font-semibold sm:text-sm">
                 {t(`barista.columns.${col}`)}
@@ -351,17 +382,15 @@ export default function BaristaHome() {
         })}
       </div>
 
-      {/* =================================
-          ESTADOS DE CONSULTA
-          ================================= */}
+      {/* =====================================
+          CARGA Y ERRORES
+          ===================================== */}
 
       <StateBlock
         loading={orders.isLoading}
         error={orders.isError}
         onRetry={() => orders.refetch()}
       />
-
-      {/* Error al modificar un pedido */}
 
       {advance.isError && (
         <p
@@ -372,39 +401,39 @@ export default function BaristaHome() {
         </p>
       )}
 
-      {/* =================================
+      {/* =====================================
           TABLERO DE PRODUCCIÓN
-          ================================= */}
+          ===================================== */}
 
       <div className="grid min-w-0 items-start gap-4 lg:grid-cols-3">
         {COLUMNS.map((col) => {
           const kind = visualOfOrder(col);
 
-          const items = byStatus(col);
+          const items = grouped[col];
 
           return (
             <section
               key={col}
               className={`kg-play-column kg-${kind} min-w-0 space-y-4 rounded-2xl p-3 sm:p-4`}
             >
-              {/* Encabezado de la columna */}
+              {/* Encabezado de columna */}
 
-              <h2 className="kg-play-heading flex items-center justify-between gap-2 rounded-xl p-3">
+              <h2 className="kg-play-heading flex min-h-12 items-center justify-between gap-2 rounded-xl p-3">
                 <span className="flex min-w-0 items-center gap-2 text-sm font-bold sm:text-base">
                   <Icon name={COLUMN_ICONS[col]} className="size-5 shrink-0" />
 
                   {t(`barista.columns.${col}`)}
                 </span>
 
-                <span className="rounded-lg border border-black/10 bg-white/50 px-2.5 py-1 text-sm font-extrabold tabular-nums">
+                <span className="shrink-0 rounded-lg px-2.5 py-1 text-sm font-extrabold tabular-nums">
                   {orders.isSuccess ? items.length : "–"}
                 </span>
               </h2>
 
-              {/* Columna vacía */}
+              {/* Columna sin pedidos */}
 
               {orders.isSuccess && items.length === 0 && (
-                <div className="flex min-h-36 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-line bg-surface/60 text-muted">
+                <div className="flex min-h-32 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-line bg-surface/60 text-muted">
                   <Icon
                     name={COLUMN_ICONS[col]}
                     className="size-8 opacity-40"

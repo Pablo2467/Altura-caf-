@@ -20,6 +20,9 @@ import Icon from "../../components/Icon";
 
 import type { IconName } from "../../components/Icon";
 
+/* ============================================
+   ICONOGRAFÍA DE ESTADOS
+   ============================================ */
 
 const STATUS_ICONS: Record<TableVisual, IconName> = {
   free: "table",
@@ -28,6 +31,10 @@ const STATUS_ICONS: Record<TableVisual, IconName> = {
   ready: "bell",
   served: "check",
 };
+
+/* ============================================
+   PANEL DEL MESERO
+   ============================================ */
 
 export default function WaiterHome() {
   const { t, i18n } = useTranslation();
@@ -41,6 +48,11 @@ export default function WaiterHome() {
   const [filter, setFilter] = useState<TableVisual | "all">("all");
 
   const [search, setSearch] = useState("");
+
+  /* ==========================================
+     CONSULTA DE MESAS
+     ========================================== */
+
   const tables = useQuery({
     queryKey: ["tables"],
 
@@ -54,6 +66,10 @@ export default function WaiterHome() {
   const ready = tables.isSuccess;
 
   const num = (n: number) => (ready ? n : "–");
+
+  /* ==========================================
+     CONTADORES OPERATIVOS
+     ========================================== */
 
   const counts: Record<TableVisual, number> = {
     free: 0,
@@ -69,6 +85,10 @@ export default function WaiterHome() {
 
   const openTotal = list.reduce((sum, tb) => sum + tb.total, 0);
 
+  /* ==========================================
+     BÚSQUEDA Y FILTROS
+     ========================================== */
+
   const searchValue = search.trim();
 
   const shown = list
@@ -83,6 +103,10 @@ export default function WaiterHome() {
     })
     .sort((a, b) => a.number - b.number);
 
+  /* ==========================================
+     INDICADORES SUPERIORES
+     ========================================== */
+
   const kpis: {
     label: string;
     value: number | string;
@@ -95,21 +119,18 @@ export default function WaiterHome() {
       icon: "table",
       tone: "kg-free",
     },
-
     {
       label: t("ui.occupied"),
       value: num(list.length - counts.free),
       icon: "staff",
       tone: "kg-pending",
     },
-
     {
       label: t("premium.ready"),
       value: num(counts.ready),
       icon: "bell",
       tone: "kg-ready",
     },
-
     {
       label: t("waiter.openAccounts"),
       value: ready ? formatMoney(openTotal, lang) : "–",
@@ -119,13 +140,13 @@ export default function WaiterHome() {
   ];
 
   return (
-    <div className="space-y-5 sm:space-y-7">
-      {/* =================================
+    <div className="kg-ops min-w-0 space-y-5 sm:space-y-6">
+      {/* =====================================
           ENCABEZADO
-          ================================= */}
+          ===================================== */}
 
       <header className="kg-header flex flex-wrap items-end justify-between gap-4">
-        <div>
+        <div className="min-w-0">
           <p className="kg-eyebrow mb-2">{t("premium.service")}</p>
 
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
@@ -148,7 +169,8 @@ export default function WaiterHome() {
             className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-2 text-xs text-muted"
           >
             <span
-              className={`size-2 rounded-full ${
+              aria-hidden="true"
+              className={`size-2 shrink-0 rounded-full ${
                 tables.isError
                   ? "bg-red-500"
                   : ready
@@ -182,41 +204,38 @@ export default function WaiterHome() {
         </div>
       </header>
 
-      {/* =================================
-          INDICADORES DE SERVICIO
-          ================================= */}
+      {/* =====================================
+          INDICADORES OPERATIVOS
+          ===================================== */}
 
       <div className="grid grid-cols-2 gap-3 pb-1 lg:grid-cols-4">
         {kpis.map((kpi) => (
           <div
             key={kpi.label}
-            className={`kg-play-kpi ${kpi.tone} min-w-0 rounded-2xl p-3 sm:p-5`}
+            className={`kg-play-kpi ${kpi.tone} min-w-0 rounded-2xl p-3 sm:p-4`}
           >
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <span className="kg-play-icon size-10">
+            <div className="flex min-w-0 flex-wrap items-center gap-3">
+              <span className="kg-play-icon size-10 sm:size-11">
                 <Icon name={kpi.icon} className="size-5" />
               </span>
 
-              <span
-                aria-hidden="true"
-                className="kg-play-badge size-2 rounded-full"
-              />
+              <div className="min-w-0 flex-1 basis-20">
+                <p className="kg-play-ink break-words text-xl font-extrabold leading-tight tracking-tight tabular-nums sm:text-2xl">
+                  {kpi.value}
+                </p>
+
+                <p className="kg-play-muted mt-1 break-words text-xs font-semibold">
+                  {kpi.label}
+                </p>
+              </div>
             </div>
-
-            <p className="kg-play-ink break-words text-xl font-extrabold tracking-tight tabular-nums sm:text-3xl">
-              {kpi.value}
-            </p>
-
-            <p className="kg-play-muted mt-1 text-xs font-semibold sm:text-sm">
-              {kpi.label}
-            </p>
           </div>
         ))}
       </div>
 
-      {/* =================================
-          AVISO DE PEDIDOS LISTOS
-          ================================= */}
+      {/* =====================================
+          ALERTA DE PEDIDOS LISTOS
+          ===================================== */}
 
       {ready && counts.ready > 0 && (
         <button
@@ -253,9 +272,9 @@ export default function WaiterHome() {
         </button>
       )}
 
-      {/* =================================
-          BUSCADOR Y FILTROS
-          ================================= */}
+      {/* =====================================
+          BUSCADOR
+          ===================================== */}
 
       <section className="space-y-3">
         <div className="relative max-w-md">
@@ -275,9 +294,11 @@ export default function WaiterHome() {
           />
         </div>
 
-        <div className="no-scrollbar flex gap-2 overflow-x-auto px-1 pb-3 pt-1">
-          {/* Todas las mesas */}
+        {/* ===================================
+            FILTROS DE MESAS
+            =================================== */}
 
+        <div className="no-scrollbar flex gap-2 overflow-x-auto px-1 pb-3 pt-1">
           <button
             type="button"
             onClick={() => setFilter("all")}
@@ -291,15 +312,13 @@ export default function WaiterHome() {
             {t("waiter.filterAll")} · {num(list.length)}
           </button>
 
-          {/* Filtros de estados */}
-
           {VISUAL_ORDER.map((k) => (
             <button
               key={k}
               type="button"
               onClick={() => setFilter(k)}
               aria-pressed={filter === k}
-              className={`${TABLE_VISUALS[k].filledChip} inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-semibold`}
+              className={`${TABLE_VISUALS[k].filledChip} inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm`}
             >
               <Icon name={STATUS_ICONS[k]} className="size-4" />
               {t(`waiter.states.${k}`)} · {num(counts[k])}
@@ -308,9 +327,9 @@ export default function WaiterHome() {
         </div>
       </section>
 
-      {/* =================================
+      {/* =====================================
           ESTADOS DE CARGA Y ERROR
-          ================================= */}
+          ===================================== */}
 
       <StateBlock
         loading={tables.isLoading}
@@ -329,11 +348,11 @@ export default function WaiterHome() {
         </div>
       )}
 
-      {/* =================================
+      {/* =====================================
           CUADRÍCULA DE MESAS
-          ================================= */}
+          ===================================== */}
 
-      <div className="grid grid-cols-2 gap-3 pb-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 pb-2 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5">
         {shown.map((tb) => {
           const kind = visualOf(tb);
 
@@ -352,68 +371,64 @@ export default function WaiterHome() {
               key={tb.id}
               type="button"
               onClick={() => navigate(`/waiter/table/${tb.id}`)}
-              className={`${v.filledCard} group flex min-h-52 min-w-0 flex-col gap-2 rounded-2xl p-3 text-left sm:p-4`}
+              className={`${v.filledCard} group flex min-h-48 min-w-0 flex-col gap-2 rounded-2xl p-3 text-left sm:p-4`}
             >
-              {/* Icono de estado */}
+              {/* Icono y navegación */}
 
-              <span className="flex w-full items-center justify-between">
-                <span className={`${v.filledIcon} size-10`}>
+              <span className="flex w-full items-center justify-between gap-2">
+                <span className={`${v.filledIcon} size-9 sm:size-10`}>
                   <Icon name={STATUS_ICONS[kind]} className="size-5" />
                 </span>
 
                 <Icon
                   name="arrow"
-                  className="kg-play-muted size-4 transition-transform group-hover:translate-x-1"
+                  className="kg-play-muted size-4 shrink-0 transition-transform group-hover:translate-x-1"
                 />
               </span>
 
-              {/* Número de mesa */}
+              {/* Número */}
 
-              <span className="mt-2 block">
+              <span className="mt-1 block">
                 <span className="kg-play-muted block text-[10px] font-bold uppercase tracking-widest">
                   {t("ui.tableLabel")}
                 </span>
 
-                <span className="kg-play-ink mt-1 block text-4xl font-extrabold leading-none tracking-tight tabular-nums sm:text-5xl">
+                <span className="kg-play-ink mt-1 block text-4xl font-extrabold leading-none tracking-tight tabular-nums">
                   {String(tb.number).padStart(2, "0")}
                 </span>
               </span>
 
-              {/* Estado actual */}
+              {/* Estado */}
 
               <span
-                className={`${v.filledBadge} mt-1 self-start rounded-lg px-2.5 py-1 text-xs`}
+                className={`${v.filledBadge} self-start rounded-lg px-2.5 py-1 text-xs`}
               >
                 {t(`waiter.states.${kind}`)}
               </span>
 
               {/* Información de la cuenta */}
 
-              <span className="mt-auto flex w-full flex-col pt-3">
-                <span className="kg-play-divider block border-t pt-3">
-                  {occupied ? (
-                    <>
-                      <span className="kg-play-ink block break-words text-base font-extrabold tabular-nums sm:text-lg">
-                        {formatMoney(tb.total, lang)}
-                      </span>
+              <span className="mt-auto flex w-full flex-col pt-2">
+                {occupied && (
+                  <span className="kg-play-divider mb-2 block border-t pt-2">
+                    <span className="kg-play-ink block break-words text-base font-extrabold tabular-nums sm:text-lg">
+                      {formatMoney(tb.total, lang)}
+                    </span>
 
-                      <span className="kg-play-muted mt-1 flex items-center gap-1 text-xs font-medium">
-                        <Icon name="clock" className="size-3.5" />
+                    <span className="kg-play-muted mt-1 flex items-center gap-1 text-xs font-medium">
+                      <Icon name="clock" className="size-3.5 shrink-0" />
 
-                        {t("waiter.since", {
-                          min: minutesSince(tb.openedAt),
-                        })}
-                      </span>
-                    </>
-                  ) : (
-                    <span aria-hidden="true" className="block min-h-8" />
-                  )}
-                </span>
+                      {t("waiter.since", {
+                        min: minutesSince(tb.openedAt),
+                      })}
+                    </span>
+                  </span>
+                )}
 
-                {/* CTA visual de la tarjeta */}
+                {/* Acción visual */}
 
                 <span
-                  className={`${v.filledAction} mt-3 min-h-10 w-full gap-1.5 rounded-xl px-2 py-2 text-center text-xs sm:text-sm`}
+                  className={`${v.filledAction} min-h-10 w-full gap-1.5 rounded-xl px-2 py-2 text-center text-xs sm:text-sm`}
                 >
                   {actionLabel}
 
