@@ -211,7 +211,7 @@ export default function AdminHome() {
   );
 
   return (
-    <div className="space-y-5 sm:space-y-7">
+    <div className="kg-admin-dashboard space-y-5 sm:space-y-7">
       {/* =====================================
           ENCABEZADO
           ===================================== */}
@@ -291,7 +291,7 @@ export default function AdminHome() {
               aria-pressed={range === r}
               className={`min-h-10 whitespace-nowrap rounded-lg px-4 py-2 text-xs font-semibold transition sm:text-sm ${
                 range === r
-                  ? "bg-action text-on-action"
+                  ? "kg-gold kg-play-action"
                   : "text-muted hover:bg-raised hover:text-ink"
               }`}
             >

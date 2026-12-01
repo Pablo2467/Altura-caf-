@@ -435,3 +435,367 @@ button.kg-state-card:hover {
     transform: none;
   }
 }
+
+/* ==============================================
+   KODELIA GASTRO
+   FASE 2.3 — COLOR EXPERIENCE
+   ============================================== */
+
+/* Paleta operativa pastel */
+
+.kg-free {
+  --kg-play-bg: #ddf5e5;
+  --kg-play-fill: #8ee0a8;
+  --kg-play-ink: #123d27;
+  --kg-play-muted: #315941;
+  --kg-play-edge: #68af80;
+}
+
+.kg-pending {
+  --kg-play-bg: #fff0c6;
+  --kg-play-fill: #ffcf60;
+  --kg-play-ink: #543400;
+  --kg-play-muted: #73521c;
+  --kg-play-edge: #c79a36;
+}
+
+.kg-preparing {
+  --kg-play-bg: #ddf0ff;
+  --kg-play-fill: #9ed5ff;
+  --kg-play-ink: #173c60;
+  --kg-play-muted: #385b78;
+  --kg-play-edge: #6aaad6;
+}
+
+.kg-ready {
+  --kg-play-bg: #efe1ff;
+  --kg-play-fill: #d1b0ff;
+  --kg-play-ink: #48236d;
+  --kg-play-muted: #654782;
+  --kg-play-edge: #a88bd3;
+}
+
+.kg-served {
+  --kg-play-bg: #e5eaf1;
+  --kg-play-fill: #cbd5e1;
+  --kg-play-ink: #334155;
+  --kg-play-muted: #526176;
+  --kg-play-edge: #9aaabd;
+}
+
+.kg-urgent {
+  --kg-play-bg: #ffe0dd;
+  --kg-play-fill: #ffada5;
+  --kg-play-ink: #7f2424;
+  --kg-play-muted: #91423b;
+  --kg-play-edge: #da837c;
+}
+
+.kg-gold {
+  --kg-play-bg: #f9e7cc;
+  --kg-play-fill: #e5b577;
+  --kg-play-ink: #503311;
+  --kg-play-muted: #755532;
+  --kg-play-edge: #bb8c52;
+}
+
+/* ==============================================
+   TARJETAS OPERATIVAS DE COLOR
+   ============================================== */
+
+.kg-play-card {
+  position: relative;
+
+  background: var(--kg-play-bg);
+  color: var(--kg-play-ink);
+
+  border: 1px solid var(--kg-play-edge);
+
+  box-shadow:
+    0 4px 0 var(--kg-play-edge),
+    0 8px 18px rgb(0 0 0 / 0.08);
+
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    filter 160ms ease;
+}
+
+/* Interacción táctil */
+
+button.kg-play-card:active {
+  transform: translateY(3px);
+
+  box-shadow:
+    0 1px 0 var(--kg-play-edge),
+    0 3px 8px rgb(0 0 0 / 0.08);
+}
+
+/* ==============================================
+   TEXTOS E ICONOS
+   ============================================== */
+
+.kg-play-ink {
+  color: var(--kg-play-ink);
+}
+
+.kg-play-muted {
+  color: var(--kg-play-muted);
+}
+
+.kg-play-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+
+  background: var(--kg-play-fill);
+  color: var(--kg-play-ink);
+
+  border: 1px solid color-mix(
+    in srgb,
+    var(--kg-play-edge) 45%,
+    transparent
+  );
+
+  border-radius: 0.85rem;
+}
+
+/* ==============================================
+   ETIQUETAS DE ESTADO
+   ============================================== */
+
+.kg-play-badge {
+  background: var(--kg-play-fill);
+  color: var(--kg-play-ink);
+
+  border: 1px solid color-mix(
+    in srgb,
+    var(--kg-play-edge) 55%,
+    transparent
+  );
+
+  font-weight: 700;
+}
+
+.kg-play-divider {
+  border-color: color-mix(
+    in srgb,
+    var(--kg-play-edge) 55%,
+    transparent
+  );
+}
+
+/* ==============================================
+   BOTONES CON PROFUNDIDAD
+   ============================================== */
+
+.kg-play-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--kg-play-fill);
+  color: var(--kg-play-ink);
+
+  border: 1px solid var(--kg-play-edge);
+  box-shadow: 0 3px 0 var(--kg-play-edge);
+
+  font-weight: 700;
+
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease,
+    filter 140ms ease;
+}
+
+button.kg-play-action:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--kg-play-edge);
+}
+
+button.kg-play-action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ==============================================
+   FILTROS OPERATIVOS
+   ============================================== */
+
+.kg-play-chip {
+  background: var(--kg-play-bg);
+  color: var(--kg-play-ink);
+
+  border: 1px solid var(--kg-play-edge);
+
+  transition:
+    background 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+.kg-play-chip[aria-pressed='true'] {
+  background: var(--kg-play-fill);
+
+  box-shadow:
+    inset 0 0 0 1px var(--kg-play-ink),
+    0 3px 0 var(--kg-play-edge);
+
+  font-weight: 800;
+}
+
+.kg-play-chip:active {
+  transform: translateY(1px);
+}
+
+/* ==============================================
+   INDICADORES OPERATIVOS
+   ============================================== */
+
+.kg-play-kpi {
+  background: var(--kg-play-bg);
+  color: var(--kg-play-ink);
+
+  border: 1px solid var(--kg-play-edge);
+  border-left-width: 4px;
+
+  box-shadow: 0 4px 0 color-mix(
+    in srgb,
+    var(--kg-play-edge) 75%,
+    transparent
+  );
+}
+
+/* ==============================================
+   COLUMNAS DE PRODUCCIÓN
+   ============================================== */
+
+.kg-play-column {
+  border: 1px solid color-mix(
+    in srgb,
+    var(--kg-play-edge) 25%,
+    var(--ui-line)
+  );
+
+  background: linear-gradient(
+    180deg,
+    color-mix(
+      in srgb,
+      var(--kg-play-bg) 10%,
+      var(--ui-surface)
+    ),
+    var(--ui-surface) 60%
+  );
+}
+
+.kg-play-heading {
+  background: var(--kg-play-fill);
+  color: var(--kg-play-ink);
+
+  border: 1px solid var(--kg-play-edge);
+  box-shadow: 0 3px 0 var(--kg-play-edge);
+}
+
+/* Productos dentro de una comanda */
+
+.kg-play-item {
+  background: rgb(255 255 255 / 0.5);
+
+  border: 1px solid color-mix(
+    in srgb,
+    var(--kg-play-edge) 35%,
+    transparent
+  );
+
+  color: var(--kg-play-ink);
+}
+
+/* Observaciones de preparación */
+
+.kg-play-note {
+  background: #fff2c8;
+  color: #654717;
+  border: 1px solid #d9bb76;
+}
+
+/* ==============================================
+   REFINAMIENTO ADMINISTRATIVO
+   ============================================== */
+
+.kg-admin-dashboard .kg-kpi {
+  background: linear-gradient(
+    145deg,
+    color-mix(
+      in srgb,
+      var(--kg-play-bg, #f9e7cc) 16%,
+      var(--ui-surface)
+    ),
+    var(--ui-surface) 90%
+  );
+}
+
+.kg-admin-dashboard .kg-kpi::before {
+  width: 4px;
+}
+
+.kg-admin-dashboard .kg-kpi-icon {
+  background: var(--kg-play-fill, #e5b577);
+  color: var(--kg-play-ink, #503311);
+
+  border: 1px solid var(
+    --kg-play-edge,
+    #bb8c52
+  );
+}
+
+/* ==============================================
+   MICROINTERACCIONES DE ESCRITORIO
+   ============================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  button.kg-play-card:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+      0 6px 0 var(--kg-play-edge),
+      0 12px 24px rgb(0 0 0 / 0.12);
+  }
+
+  button.kg-play-action:hover:not(:disabled) {
+    filter: brightness(1.05);
+  }
+
+  .kg-play-chip:hover {
+    background: var(--kg-play-fill);
+  }
+}
+
+/* ==============================================
+   ACCESIBILIDAD
+   ============================================== */
+
+button.kg-play-card:focus-visible,
+button.kg-play-chip:focus-visible {
+  outline: 3px solid var(--ui-ink);
+  outline-offset: 3px;
+}
+
+button.kg-play-action:focus-visible {
+  outline: 3px solid var(--kg-play-ink);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.kg-play-card,
+  button.kg-play-action,
+  button.kg-play-chip {
+    transition: none;
+  }
+
+  button.kg-play-card:hover,
+  button.kg-play-card:active,
+  button.kg-play-action:active,
+  button.kg-play-chip:active {
+    transform: none;
+  }
+}

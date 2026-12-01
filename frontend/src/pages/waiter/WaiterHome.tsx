@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { apiGet } from "../../services/api";
 import { useAuthStore } from "../../stores/authStore";
+
 import type { TableSummary } from "../../types";
 
 import { formatMoney, minutesSince } from "../../utils/format";
@@ -14,8 +15,11 @@ import { TABLE_VISUALS, VISUAL_ORDER, visualOf } from "../../utils/tableStatus";
 import type { TableVisual } from "../../utils/tableStatus";
 
 import StateBlock from "../../components/StateBlock";
+
 import Icon from "../../components/Icon";
+
 import type { IconName } from "../../components/Icon";
+
 
 const STATUS_ICONS: Record<TableVisual, IconName> = {
   free: "table",
@@ -27,7 +31,9 @@ const STATUS_ICONS: Record<TableVisual, IconName> = {
 
 export default function WaiterHome() {
   const { t, i18n } = useTranslation();
+
   const lang = i18n.resolvedLanguage;
+
   const navigate = useNavigate();
 
   const user = useAuthStore((s) => s.user);
@@ -35,14 +41,16 @@ export default function WaiterHome() {
   const [filter, setFilter] = useState<TableVisual | "all">("all");
 
   const [search, setSearch] = useState("");
-
   const tables = useQuery({
     queryKey: ["tables"],
+
     queryFn: () => apiGet<TableSummary[]>("/tables"),
+
     refetchInterval: 5000,
   });
 
   const list = tables.data ?? [];
+
   const ready = tables.isSuccess;
 
   const num = (n: number) => (ready ? n : "–");
@@ -55,9 +63,13 @@ export default function WaiterHome() {
     served: 0,
   };
 
-  list.forEach((tb) => counts[visualOf(tb)]++);
+  list.forEach((tb) => {
+    counts[visualOf(tb)]++;
+  });
 
   const openTotal = list.reduce((sum, tb) => sum + tb.total, 0);
+
+  const searchValue = search.trim();
 
   const shown = list
     .filter((tb) => {
@@ -65,7 +77,7 @@ export default function WaiterHome() {
 
       const matchesSearch = String(tb.number)
         .padStart(2, "0")
-        .includes(search.trim());
+        .includes(searchValue);
 
       return matchesStatus && matchesSearch;
     })
@@ -73,7 +85,7 @@ export default function WaiterHome() {
 
   const kpis: {
     label: string;
-    value: string | number;
+    value: number | string;
     icon: IconName;
     tone: string;
   }[] = [
@@ -83,18 +95,21 @@ export default function WaiterHome() {
       icon: "table",
       tone: "kg-free",
     },
+
     {
       label: t("ui.occupied"),
       value: num(list.length - counts.free),
       icon: "staff",
       tone: "kg-pending",
     },
+
     {
       label: t("premium.ready"),
       value: num(counts.ready),
       icon: "bell",
       tone: "kg-ready",
     },
+
     {
       label: t("waiter.openAccounts"),
       value: ready ? formatMoney(openTotal, lang) : "–",
@@ -105,7 +120,9 @@ export default function WaiterHome() {
 
   return (
     <div className="space-y-5 sm:space-y-7">
-      {/* Encabezado */}
+      {/* =================================
+          ENCABEZADO
+          ================================= */}
 
       <header className="kg-header flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -124,6 +141,8 @@ export default function WaiterHome() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {/* Estado de conexión */}
+
           <span
             role="status"
             className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-2 text-xs text-muted"
@@ -145,10 +164,13 @@ export default function WaiterHome() {
                 : t("ui.liveLoading")}
           </span>
 
+          {/* Actualización manual */}
+
           <button
+            type="button"
             onClick={() => tables.refetch()}
             disabled={tables.isFetching}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-xs font-medium text-muted transition hover:bg-raised disabled:opacity-50"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-xs font-semibold text-muted transition hover:bg-raised disabled:opacity-50"
           >
             <Icon
               name="refresh"
@@ -160,78 +182,90 @@ export default function WaiterHome() {
         </div>
       </header>
 
-      {/* Indicadores operativos */}
+      {/* =================================
+          INDICADORES DE SERVICIO
+          ================================= */}
 
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4 sm:gap-3">
+      <div className="grid grid-cols-2 gap-3 pb-1 lg:grid-cols-4">
         {kpis.map((kpi) => (
           <div
             key={kpi.label}
-            className={`kg-kpi ${kpi.tone} min-w-0 rounded-2xl p-3 sm:p-5`}
+            className={`kg-play-kpi ${kpi.tone} min-w-0 rounded-2xl p-3 sm:p-5`}
           >
             <div className="mb-3 flex items-center justify-between gap-2">
-              <span className="kg-kpi-icon">
+              <span className="kg-play-icon size-10">
                 <Icon name={kpi.icon} className="size-5" />
               </span>
 
               <span
                 aria-hidden="true"
-                className="kg-state-bar size-1.5 rounded-full"
+                className="kg-play-badge size-2 rounded-full"
               />
             </div>
 
-            <p className="break-words text-xl font-bold tracking-tight tabular-nums sm:text-2xl">
+            <p className="kg-play-ink break-words text-xl font-extrabold tracking-tight tabular-nums sm:text-3xl">
               {kpi.value}
             </p>
 
-            <p className="mt-1 text-xs font-medium text-muted">{kpi.label}</p>
+            <p className="kg-play-muted mt-1 text-xs font-semibold sm:text-sm">
+              {kpi.label}
+            </p>
           </div>
         ))}
       </div>
 
-      {/* Aviso prioritario */}
+      {/* =================================
+          AVISO DE PEDIDOS LISTOS
+          ================================= */}
 
       {ready && counts.ready > 0 && (
         <button
+          type="button"
           onClick={() => {
             setFilter("ready");
             setSearch("");
           }}
-          className="kg-ready kg-column-header group flex w-full flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left"
+          className="kg-ready kg-play-card group flex w-full flex-wrap items-center justify-between gap-3 rounded-2xl p-4 text-left"
         >
           <span className="flex min-w-0 items-center gap-3">
-            <span className="kg-kpi-icon">
-              <Icon name="bell" />
+            <span className="kg-play-icon size-11">
+              <Icon name="bell" className="size-6" />
             </span>
 
-            <span className="text-sm font-semibold">
-              {t("waiter.readyBanner", {
-                count: counts.ready,
-              })}
+            <span className="min-w-0">
+              <span className="kg-play-muted block text-xs font-semibold">
+                {t("premium.ready")}
+              </span>
+
+              <span className="kg-play-ink mt-1 block text-sm font-bold sm:text-lg">
+                {t("waiter.readyBanner", {
+                  count: counts.ready,
+                })}
+              </span>
             </span>
           </span>
 
-          <span className="inline-flex items-center gap-2 text-sm font-semibold">
+          <span className="kg-play-action min-h-10 gap-2 rounded-xl px-4 py-2 text-sm">
             {t("waiter.seeReady")}
 
-            <Icon
-              name="arrow"
-              className="size-4 transition-transform group-hover:translate-x-1"
-            />
+            <Icon name="arrow" className="size-4" />
           </span>
         </button>
       )}
 
-      {/* Búsqueda y filtros */}
+      {/* =================================
+          BUSCADOR Y FILTROS
+          ================================= */}
 
       <section className="space-y-3">
-        <div className="relative max-w-sm">
+        <div className="relative max-w-md">
           <Icon
             name="search"
             className="pointer-events-none absolute left-3 top-3.5 size-5 text-muted"
           />
 
           <input
-            type="text"
+            type="search"
             inputMode="numeric"
             aria-label={t("premium.searchTable")}
             placeholder={t("premium.searchTable")}
@@ -241,29 +275,31 @@ export default function WaiterHome() {
           />
         </div>
 
-        <div className="no-scrollbar flex gap-2 overflow-x-auto pb-2">
+        <div className="no-scrollbar flex gap-2 overflow-x-auto px-1 pb-3 pt-1">
+          {/* Todas las mesas */}
+
           <button
+            type="button"
             onClick={() => setFilter("all")}
             aria-pressed={filter === "all"}
-            className={`min-h-11 shrink-0 rounded-xl px-4 text-sm font-semibold ${
+            className={`min-h-11 shrink-0 whitespace-nowrap rounded-xl border px-4 text-sm font-bold ${
               filter === "all"
-                ? "bg-inverse text-on-inverse"
-                : "border border-line bg-surface text-muted"
+                ? "border-transparent bg-inverse text-on-inverse"
+                : "border-line bg-surface text-muted hover:bg-raised"
             }`}
           >
             {t("waiter.filterAll")} · {num(list.length)}
           </button>
 
+          {/* Filtros de estados */}
+
           {VISUAL_ORDER.map((k) => (
             <button
               key={k}
+              type="button"
               onClick={() => setFilter(k)}
               aria-pressed={filter === k}
-              className={`inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-medium ${
-                filter === k
-                  ? TABLE_VISUALS[k].chipOn
-                  : TABLE_VISUALS[k].chipOff
-              }`}
+              className={`${TABLE_VISUALS[k].filledChip} inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-semibold`}
             >
               <Icon name={STATUS_ICONS[k]} className="size-4" />
               {t(`waiter.states.${k}`)} · {num(counts[k])}
@@ -272,6 +308,10 @@ export default function WaiterHome() {
         </div>
       </section>
 
+      {/* =================================
+          ESTADOS DE CARGA Y ERROR
+          ================================= */}
+
       <StateBlock
         loading={tables.isLoading}
         error={tables.isError}
@@ -279,78 +319,107 @@ export default function WaiterHome() {
       />
 
       {ready && shown.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-muted">
-          {t("premium.noSearchTables")}
+        <div className="rounded-2xl border border-dashed border-line bg-surface p-8 text-center">
+          <Icon
+            name="search"
+            className="mx-auto mb-3 size-8 text-muted opacity-50"
+          />
+
+          <p className="text-sm text-muted">{t("premium.noSearchTables")}</p>
         </div>
       )}
 
-      {/* Cuadrícula de mesas */}
+      {/* =================================
+          CUADRÍCULA DE MESAS
+          ================================= */}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 pb-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
         {shown.map((tb) => {
           const kind = visualOf(tb);
+
           const v = TABLE_VISUALS[kind];
 
           const occupied = tb.status === "OCCUPIED";
 
+          const actionLabel = !occupied
+            ? t("premium.newTable")
+            : kind === "served"
+              ? t("premium.viewTable")
+              : t("waiter.viewOrder");
+
           return (
             <button
               key={tb.id}
+              type="button"
               onClick={() => navigate(`/waiter/table/${tb.id}`)}
-              className={`group flex min-h-48 min-w-0 flex-col rounded-2xl p-3 text-left sm:p-4 ${v.card}`}
+              className={`${v.filledCard} group flex min-h-52 min-w-0 flex-col gap-2 rounded-2xl p-3 text-left sm:p-4`}
             >
-              <div className="flex w-full items-center justify-between">
-                <span
-                  className={`grid size-9 place-items-center rounded-xl ${v.badge}`}
-                >
-                  <Icon name={STATUS_ICONS[kind]} className="size-4" />
+              {/* Icono de estado */}
+
+              <span className="flex w-full items-center justify-between">
+                <span className={`${v.filledIcon} size-10`}>
+                  <Icon name={STATUS_ICONS[kind]} className="size-5" />
                 </span>
 
                 <Icon
                   name="arrow"
-                  className="size-4 text-muted transition-transform group-hover:translate-x-1"
+                  className="kg-play-muted size-4 transition-transform group-hover:translate-x-1"
                 />
-              </div>
+              </span>
 
-              <div className="mt-4">
-                <p className="text-[10px] font-semibold uppercase tracking-widest text-muted">
+              {/* Número de mesa */}
+
+              <span className="mt-2 block">
+                <span className="kg-play-muted block text-[10px] font-bold uppercase tracking-widest">
                   {t("ui.tableLabel")}
-                </p>
+                </span>
 
-                <p className="mt-1 text-4xl font-bold tracking-tight tabular-nums">
+                <span className="kg-play-ink mt-1 block text-4xl font-extrabold leading-none tracking-tight tabular-nums sm:text-5xl">
                   {String(tb.number).padStart(2, "0")}
-                </p>
-              </div>
+                </span>
+              </span>
+
+              {/* Estado actual */}
 
               <span
-                className={`mt-2 self-start rounded-lg px-2 py-1 text-[11px] font-semibold ${v.badge}`}
+                className={`${v.filledBadge} mt-1 self-start rounded-lg px-2.5 py-1 text-xs`}
               >
                 {t(`waiter.states.${kind}`)}
               </span>
 
-              <div className="mt-auto w-full pt-4">
-                <div className="border-t border-line pt-3">
+              {/* Información de la cuenta */}
+
+              <span className="mt-auto flex w-full flex-col pt-3">
+                <span className="kg-play-divider block border-t pt-3">
                   {occupied ? (
                     <>
-                      <p className="break-words text-base font-semibold tabular-nums">
+                      <span className="kg-play-ink block break-words text-base font-extrabold tabular-nums sm:text-lg">
                         {formatMoney(tb.total, lang)}
-                      </p>
+                      </span>
 
-                      <p className="mt-1 flex items-center gap-1 text-xs text-muted">
-                        <Icon name="clock" className="size-3" />
+                      <span className="kg-play-muted mt-1 flex items-center gap-1 text-xs font-medium">
+                        <Icon name="clock" className="size-3.5" />
 
                         {t("waiter.since", {
                           min: minutesSince(tb.openedAt),
                         })}
-                      </p>
+                      </span>
                     </>
                   ) : (
-                    <p className="text-xs font-medium text-tone-green">
-                      {t("premium.newTable")}
-                    </p>
+                    <span aria-hidden="true" className="block min-h-8" />
                   )}
-                </div>
-              </div>
+                </span>
+
+                {/* CTA visual de la tarjeta */}
+
+                <span
+                  className={`${v.filledAction} mt-3 min-h-10 w-full gap-1.5 rounded-xl px-2 py-2 text-center text-xs sm:text-sm`}
+                >
+                  {actionLabel}
+
+                  <Icon name="arrow" className="size-3.5 shrink-0" />
+                </span>
+              </span>
             </button>
           );
         })}
