@@ -35,7 +35,7 @@ export default function AdminLayout() {
       {/* Sidebar */}
 
       <aside className="min-w-0 lg:sticky lg:top-5 lg:self-start">
-        <div className="rounded-2xl border border-line bg-surface p-2 lg:p-3">
+        <div className="kg-surface rounded-2xl p-2 lg:p-3">
           <p className="hidden px-3 pb-3 pt-2 text-xs font-semibold uppercase tracking-widest text-muted lg:block">
             {t("ui.workspace")}
           </p>
@@ -52,7 +52,7 @@ export default function AdminLayout() {
                 className={({ isActive }) =>
                   `flex min-h-11 shrink-0 items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                     isActive
-                      ? "bg-action text-on-action"
+                      ? "kg-gold kg-state-chip kg-state-active font-semibold"
                       : "text-muted hover:bg-raised hover:text-ink"
                   }`
                 }

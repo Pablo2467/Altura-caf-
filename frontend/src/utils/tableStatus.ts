@@ -18,58 +18,30 @@ interface VisualStyle {
   bar: string;
   chipOn: string;
   chipOff: string;
+  glow: string;
+}
+
+function createVisual(state: TableVisual, icon: string): VisualStyle {
+  const tone = `kg-${state}`;
+
+  return {
+    icon,
+    card: `${tone} kg-state-card`,
+    badge: `${tone} kg-state-badge`,
+    number: `${tone} kg-state-text`,
+    bar: `${tone} kg-state-bar`,
+    chipOn: `${tone} kg-state-chip kg-state-active`,
+    chipOff: `${tone} kg-state-chip`,
+    glow: "",
+  };
 }
 
 export const TABLE_VISUALS: Record<TableVisual, VisualStyle> = {
-  free: {
-    icon: "🪑",
-    card: "bg-surface border-emerald-500/30 hover:bg-raised",
-    badge: "bg-emerald-500/10 text-tone-green",
-    number: "text-tone-green",
-    bar: "bg-emerald-500",
-    chipOn: "bg-inverse text-on-inverse",
-    chipOff: "bg-emerald-500/10 text-tone-green hover:bg-raised",
-  },
-
-  pending: {
-    icon: "🕒",
-    card: "bg-surface border-amber-500/30 hover:bg-raised",
-    badge: "bg-amber-500/10 text-tone-amber",
-    number: "text-tone-amber",
-    bar: "bg-amber-500",
-    chipOn: "bg-inverse text-on-inverse",
-    chipOff: "bg-amber-500/10 text-tone-amber hover:bg-raised",
-  },
-
-  preparing: {
-    icon: "☕",
-    card: "bg-surface border-sky-500/30 hover:bg-raised",
-    badge: "bg-sky-500/10 text-tone-blue",
-    number: "text-tone-blue",
-    bar: "bg-sky-500",
-    chipOn: "bg-inverse text-on-inverse",
-    chipOff: "bg-sky-500/10 text-tone-blue hover:bg-raised",
-  },
-
-  ready: {
-    icon: "🛎️",
-    card: "bg-surface border-fuchsia-500/30 hover:bg-raised",
-    badge: "bg-fuchsia-500/10 text-tone-purple",
-    number: "text-tone-purple",
-    bar: "bg-fuchsia-500",
-    chipOn: "bg-inverse text-on-inverse",
-    chipOff: "bg-fuchsia-500/10 text-tone-purple hover:bg-raised",
-  },
-
-  served: {
-    icon: "🍽️",
-    card: "bg-surface border-line hover:bg-raised",
-    badge: "bg-overlay/5 text-muted",
-    number: "text-muted",
-    bar: "bg-zinc-500",
-    chipOn: "bg-inverse text-on-inverse",
-    chipOff: "bg-overlay/5 text-muted hover:bg-raised",
-  },
+  free: createVisual("free", "🪑"),
+  pending: createVisual("pending", "🕒"),
+  preparing: createVisual("preparing", "☕"),
+  ready: createVisual("ready", "🛎️"),
+  served: createVisual("served", "🍽️"),
 };
 
 export function visualOfOrder(status: OrderStatus | null): TableVisual {

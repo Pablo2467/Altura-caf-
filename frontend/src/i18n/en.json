@@ -1,3 +1,4 @@
+
 {
   "brand": "Altura Café",
   "heroTitle": "Welcome to Altura Café",
@@ -63,7 +64,7 @@
       "key": "Key",
       "primaryKey": "Primary key",
       "foreignKey": "Foreign key",
-      "hiddenNote": "🔒 Passwords are stored encrypted (bcrypt) and are not shown.",
+      "hiddenNote": "🔒 Passwords are protected using hashing (bcrypt) and are not shown.",
       "prev": "Previous",
       "next": "Next",
       "page": "Page {{page}} of {{pages}}",
@@ -269,5 +270,23 @@
     "liveUnavailable": "Not updating",
     "liveLoading": "Updating…",
     "occupied": "Occupied"
+  },
+  "premium": {
+    "service": "Service management",
+    "production": "Production center",
+    "administration": "Business management",
+    "searchTable": "Search by table number",
+    "available": "Available tables",
+    "ready": "Ready to serve",
+    "openBill": "Open bill",
+    "viewTable": "View table",
+    "newTable": "Open order",
+    "searchProducts": "Search products...",
+    "noProducts": "No products found",
+    "catalog": "Product catalog",
+    "urgent": "Extended wait",
+    "processing": "Processing...",
+    "itemsInCart": "{{count}} in the order",
+    "noSearchTables": "No tables match these filters"
   }
 }

@@ -1,6 +1,8 @@
+
 {
   "brand": "Altura Café",
   "heroTitle": "Bienvenido a Altura Café",
+  "heroSub": "Café del Huila, preparado con dedicación",
   "chooseBranch": "Elige tu sede",
   "chooseBranchSub": "Selecciona la más cercana para ver el menú disponible",
   "open": "Abierto",
@@ -62,7 +64,7 @@
       "key": "Llave",
       "primaryKey": "Llave primaria",
       "foreignKey": "Llave foránea",
-      "hiddenNote": "🔒 Las contraseñas se guardan cifradas (bcrypt) y no se muestran.",
+      "hiddenNote": "🔒 Las contraseñas se protegen mediante hash (bcrypt) y no se muestran.",
       "prev": "Anterior",
       "next": "Siguiente",
       "page": "Página {{page}} de {{pages}}",
@@ -268,5 +270,24 @@
     "liveUnavailable": "Sin actualización",
     "liveLoading": "Actualizando…",
     "occupied": "Ocupadas"
+  },
+  "premium": {
+    "service": "Gestión del servicio",
+    "production": "Centro de producción",
+    "administration": "Gestión del establecimiento",
+    "searchTable": "Buscar mesa por número",
+    "available": "Mesas disponibles",
+    "ready": "Listas para entregar",
+    "openBill": "Cuenta abierta",
+    "viewTable": "Ver mesa",
+    "newTable": "Abrir pedido",
+    "searchProducts": "Buscar productos...",
+    "noProducts": "No se encontraron productos",
+    "catalog": "Catálogo de productos",
+    "urgent": "Espera prolongada",
+    "processing": "Procesando...",
+    "itemsInCart": "{{count}} en el pedido",
+    "noSearchTables": "No se encontraron mesas con estos filtros"
   }
 }
+
