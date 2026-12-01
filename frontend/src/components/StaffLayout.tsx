@@ -26,7 +26,7 @@ export default function StaffLayout() {
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
-      <header className="border-b border-line bg-surface">
+      <header className="border-b border-line bg-surface/95 backdrop-blur-xl lg:sticky lg:top-0 lg:z-40">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 px-3 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <Brand />
