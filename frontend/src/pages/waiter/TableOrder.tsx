@@ -1,8 +1,17 @@
 import { useMemo, useRef, useState } from "react";
+
 import { Link, useNavigate, useParams } from "react-router-dom";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
 import { useTranslation } from "react-i18next";
+
 import { apiGet, apiPatch, apiPost } from "../../services/api";
+
+import { useAuthStore } from "../../stores/authStore";
+
+import CustomerSessionPanel from "./CustomerSessionPanel";
+
 import type {
   Category,
   OrderStatus,
@@ -10,35 +19,58 @@ import type {
   Product,
   TableOrderResponse,
 } from "../../types";
+
 import { formatMoney } from "../../utils/format";
+
 import { TABLE_VISUALS, visualOfOrder } from "../../utils/tableStatus";
+
 import { METHOD_ICON } from "../../utils/payment";
+
 import Icon from "../../components/Icon";
 import StateBlock from "../../components/StateBlock";
+import RushTableActions from "./RushTableActions";
+
+/* =========================================
+   CONFIGURACION
+   ========================================= */
 
 const STEPS = ["PENDING", "PREPARING", "READY", "DELIVERED"] as const;
+
 const METHODS: PaymentMethod[] = ["CASH", "CARD", "TRANSFER"];
+
+/* =========================================
+   PROGRESO DEL PEDIDO
+   ========================================= */
 
 function Progress({ status }: { status: OrderStatus }) {
   const { t } = useTranslation();
+
   const current = STEPS.findIndex((s) => s === status);
+
   return (
     <ol className="flex items-start gap-1.5">
-      {STEPS.map((s, i) => {
-        const v = TABLE_VISUALS[visualOfOrder(s)];
-        const done = i <= current;
+      {STEPS.map((step, index) => {
+        const visual = TABLE_VISUALS[visualOfOrder(step)];
+
+        const done = index <= current;
+
         return (
           <li
-            key={s}
+            key={step}
             className="flex flex-1 flex-col items-center gap-1 text-center"
           >
             <span
-              className={`h-2 w-full rounded-full ${done ? v.bar : "bg-overlay/10"}`}
+              className={`h-2 w-full rounded-full ${
+                done ? visual.bar : "bg-overlay/10"
+              }`}
             />
+
             <span
-              className={`text-[11px] font-semibold ${done ? v.number : "text-muted"}`}
+              className={`text-[11px] font-semibold ${
+                done ? visual.number : "text-muted"
+              }`}
             >
-              {t(`waiter.progress.${s}`)}
+              {t(`waiter.progress.${step}`)}
             </span>
           </li>
         );
@@ -47,31 +79,63 @@ function Progress({ status }: { status: OrderStatus }) {
   );
 }
 
+/* =========================================
+   COMPONENTE PRINCIPAL
+   ========================================= */
+
 export default function TableOrder() {
+  const { tableId } = useParams();
+
+  return <TableOrderContent key={tableId} />;
+}
+
+function TableOrderContent() {
   const { t, i18n } = useTranslation();
+
   const lang = i18n.resolvedLanguage;
-  const isEn = lang === "en";
+  const isEn = (lang ?? "es").startsWith("en");
+
   const { tableId } = useParams();
   const id = Number(tableId);
+
   const navigate = useNavigate();
   const qc = useQueryClient();
+
+  const user = useAuthStore((s) => s.user);
+
   const cartRef = useRef<HTMLElement>(null);
 
   const [cart, setCart] = useState<
-    Record<number, { quantity: number; notes: string }>
+    Record<
+      number,
+      {
+        quantity: number;
+        notes: string;
+      }
+    >
   >({});
+
   const [activeCat, setActiveCat] = useState<number | "all">("all");
-  const [productSearch, setProductSearch] = useState("");
+
   const [method, setMethod] = useState<PaymentMethod>("CASH");
 
+  /* =====================================
+     CONSULTAS
+     ===================================== */
+
   const tableOrder = useQuery({
-    queryKey: ["table-order", id],
+    queryKey: ["table-order", id, user?.id, user?.branchId],
+
     queryFn: () => apiGet<TableOrderResponse>(`/tables/${id}/order`),
+
+    enabled: Number.isInteger(id) && id > 0 && Boolean(user?.branchId),
+
     refetchInterval: 5000,
-    enabled: Number.isInteger(id),
   });
+
   const menu = useQuery({
     queryKey: ["menu"],
+
     queryFn: () => apiGet<Category[]>("/public/menu"),
   });
 
@@ -82,91 +146,238 @@ export default function TableOrder() {
 
   const productsById = useMemo(() => {
     const map = new Map<number, Product>();
-    menu.data?.forEach((c) => c.products.forEach((p) => map.set(p.id, p)));
+
+    menu.data?.forEach((category) => {
+      category.products.forEach((product) => {
+        map.set(product.id, product);
+      });
+    });
+
     return map;
   }, [menu.data]);
 
-  const nameOf = (p: Product) => (isEn ? p.nameEn : p.nameEs);
+  const nameOf = (product: Product) => (isEn ? product.nameEn : product.nameEs);
 
-  // ---- carrito ----
-  const add = (pid: number) =>
-    setCart((c) => ({
-      ...c,
-      [pid]: {
-        quantity: (c[pid]?.quantity ?? 0) + 1,
-        notes: c[pid]?.notes ?? "",
+  /* =====================================
+     CARRITO
+     ===================================== */
+
+  const add = (productId: number) =>
+    setCart((current) => ({
+      ...current,
+
+      [productId]: {
+        quantity: (current[productId]?.quantity ?? 0) + 1,
+
+        notes: current[productId]?.notes ?? "",
       },
     }));
 
-  const remove = (pid: number) =>
-    setCart((c) => {
-      const cur = c[pid];
-      if (!cur) return c;
-      if (cur.quantity <= 1) {
-        const next = { ...c };
-        delete next[pid];
+  const remove = (productId: number) =>
+    setCart((current) => {
+      const item = current[productId];
+
+      if (!item) return current;
+
+      if (item.quantity <= 1) {
+        const next = { ...current };
+        delete next[productId];
+
         return next;
       }
-      return { ...c, [pid]: { ...cur, quantity: cur.quantity - 1 } };
+
+      return {
+        ...current,
+
+        [productId]: {
+          ...item,
+          quantity: item.quantity - 1,
+        },
+      };
     });
 
-  const setNote = (pid: number, notes: string) =>
-    setCart((c) => (c[pid] ? { ...c, [pid]: { ...c[pid], notes } } : c));
+  const setNote = (productId: number, notes: string) =>
+    setCart((current) =>
+      current[productId]
+        ? {
+            ...current,
 
-  const cartLines = Object.entries(cart).flatMap(([pid, line]) => {
-    const product = productsById.get(Number(pid));
+            [productId]: {
+              ...current[productId],
+              notes,
+            },
+          }
+        : current,
+    );
+
+  const cartLines = Object.entries(cart).flatMap(([productId, line]) => {
+    const product = productsById.get(Number(productId));
+
     return product ? [{ product, ...line }] : [];
   });
-  const cartCount = cartLines.reduce((s, l) => s + l.quantity, 0);
-  const cartTotal = cartLines.reduce(
-    (s, l) => s + l.quantity * l.product.price,
+
+  const cartCount = Object.values(cart).reduce(
+    (sum, line) => sum + line.quantity,
     0,
   );
 
-  // ---- acciones ----
-  const refresh = () => {
-    qc.invalidateQueries({ queryKey: ["tables"] });
-    qc.invalidateQueries({ queryKey: ["table-order", id] });
-  };
+  const cartTotal = cartLines.reduce(
+    (sum, line) => sum + line.quantity * line.product.price,
+    0,
+  );
+
+  /* =====================================
+     ACTUALIZACION DE DATOS
+     ===================================== */
+
+  const refresh = () =>
+    Promise.all([
+      qc.invalidateQueries({
+        queryKey: ["tables"],
+      }),
+
+      qc.invalidateQueries({
+        queryKey: ["table-order", id],
+      }),
+
+      qc.invalidateQueries({
+        queryKey: ["rush"],
+      }),
+
+      qc.invalidateQueries({
+        queryKey: ["barista-orders"],
+      }),
+    ]);
+
+  /* =====================================
+     ENVIAR PEDIDO
+     ===================================== */
 
   const send = useMutation({
     mutationFn: () =>
       apiPost("/orders", {
         tableId: id,
-        items: cartLines.map((l) => ({
-          productId: l.product.id,
-          quantity: l.quantity,
-          notes: l.notes.trim() || undefined,
+
+        items: cartLines.map((line) => ({
+          productId: line.product.id,
+          quantity: line.quantity,
+          notes: line.notes.trim() || undefined,
         })),
       }),
+
     onSuccess: () => {
       setCart({});
-      refresh();
     },
+
+    onSettled: refresh,
   });
+
+  /* =====================================
+     CONFIRMAR ENTREGA
+     ===================================== */
 
   const deliver = useMutation({
-    mutationFn: () => apiPatch(`/orders/${orderId}/deliver`),
-    onSuccess: refresh,
+    mutationFn: () => {
+      if (!orderId) {
+        throw new Error("Missing order");
+      }
+
+      return apiPatch(`/orders/${orderId}/deliver`);
+    },
+
+    onSettled: refresh,
   });
 
+  /* =====================================
+     REGISTRAR PAGO
+     ===================================== */
+
   const pay = useMutation({
-    mutationFn: () => apiPost(`/orders/${orderId}/pay`, { method }),
-    onSuccess: () => {
-      refresh();
-      navigate("/waiter");
+    mutationFn: () => {
+      if (!orderId) {
+        throw new Error("Missing order");
+      }
+
+      return apiPost(`/orders/${orderId}/pay`, { method });
     },
+
+    onSuccess: async () => {
+      await refresh();
+
+      navigate(`/waiter?view=rush&table=${id}`);
+    },
+
+    onError: refresh,
   });
+
+  const busy = send.isPending || deliver.isPending || pay.isPending;
 
   const hasError = send.isError || deliver.isError || pay.isError;
 
-  // ---- estados de carga ----
-  if (tableOrder.isLoading) return <p className="text-muted">{t("loading")}</p>;
+  /* =====================================
+     ESTADOS DE CARGA
+     ===================================== */
+
+  if (!user?.branchId) {
+    return <p className="text-muted">{t("rush.noBranch")}</p>;
+  }
+
+  if (tableOrder.isLoading) {
+    return (
+      <StateBlock loading error={false} onRetry={() => tableOrder.refetch()} />
+    );
+  }
+
   if (tableOrder.isError || !table) {
     return (
       <div className="space-y-4">
-        <p className="text-tone-red">{t("waiter.notFound")}</p>
-        <Link to="/waiter" className="text-accent hover:underline">
+        <StateBlock
+          loading={false}
+          error
+          onRetry={() => tableOrder.refetch()}
+        />
+
+        <Link to="/waiter?view=tables" className="font-semibold text-accent">
+          ← {t("waiter.back")}
+        </Link>
+      </div>
+    );
+  }
+
+  /* =====================================
+     BLOQUEAR MESA EN LIMPIEZA
+     ===================================== */
+
+  if (table.status === "CLEANING") {
+    return (
+      <div className="kg-ops mx-auto max-w-xl space-y-4">
+        <div className="kg-gold kg-play-card rounded-2xl p-6">
+          <span className="kg-play-icon mb-4 size-12">
+            <Icon name="refresh" className="size-6" />
+          </span>
+
+          <h1 className="text-2xl font-extrabold">
+            {t("waiter.table", {
+              number: String(table.number).padStart(2, "0"),
+            })}
+          </h1>
+
+          <p className="mt-3 text-sm font-semibold">
+            {t("rush.cleaningBlocked")}
+          </p>
+
+          <Link
+            to={`/waiter?view=rush&table=${table.id}`}
+            className="kg-play-action mt-5 min-h-12 w-full rounded-xl px-4 py-3 text-sm"
+          >
+            {t("rush.cleanTable")}
+          </Link>
+        </div>
+
+        <Link
+          to="/waiter?view=tables"
+          className="inline-block font-semibold text-accent"
+        >
           ← {t("waiter.back")}
         </Link>
       </div>
@@ -174,173 +385,166 @@ export default function TableOrder() {
   }
 
   const kind = order ? visualOfOrder(order.status) : "free";
+
   const vis = TABLE_VISUALS[kind];
-  const searchValue = productSearch.trim().toLocaleLowerCase();
 
-  const categories = (menu.data ?? [])
-    .filter((category) => activeCat === "all" || category.id === activeCat)
-    .map((category) => ({
-      ...category,
+  const categories = (menu.data ?? []).filter(
+    (category) => activeCat === "all" || category.id === activeCat,
+  );
 
-      products: category.products.filter((product) =>
-        nameOf(product).toLocaleLowerCase().includes(searchValue),
-      ),
-    }))
-    .filter((category) => category.products.length > 0);
+  /* =====================================
+     INTERFAZ PRINCIPAL
+     ===================================== */
 
   return (
-    <div className="pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0">
-      {/* Encabezado */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div className="kg-ops min-w-0 pb-24 lg:pb-0">
+      {/* ENCABEZADO DE MESA */}
+
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <Link
-          to="/waiter"
-          className="rounded-full border border-line px-4 py-1.5 text-sm font-semibold text-muted hover:bg-overlay/10"
+          to="/waiter?view=tables"
+          className="inline-flex min-h-10 items-center rounded-xl border border-line px-4 text-sm font-semibold text-muted hover:bg-raised"
         >
           ← {t("waiter.back")}
         </Link>
-        <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
             {t("waiter.table", {
               number: String(table.number).padStart(2, "0"),
             })}
           </h1>
+
           <span
-            className={`rounded-full px-3 py-1 text-xs font-bold ${vis.badge}`}
+            className={`${vis.filledBadge} rounded-lg px-3 py-1.5 text-xs font-bold`}
           >
             {vis.icon} {t(`waiter.states.${kind}`)}
           </span>
         </div>
-      </div>
+      </header>
 
+      {/* SOLICITUDES DE RUSH */}
+
+      {order && (
+        <CustomerSessionPanel
+          key={`session-${id}-${order.id}`}
+          tableId={id}
+          orderId={order.id}
+        />
+      )}
+
+      {order && <RushTableActions key={id} tableId={id} />}
       <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        {/* ---------- Menú ---------- */}
+        {/* =================================
+            CATALOGO DE PRODUCTOS
+            ================================= */}
+
         <section className="min-w-0">
-          <div className="mb-5 space-y-3">
-            <div className="flex items-center gap-2">
-              <span className="kg-gold kg-kpi-icon">
-                <Icon name="products" />
-              </span>
-
-              <h2 className="text-lg font-semibold">{t("premium.catalog")}</h2>
-            </div>
-
-            <div className="relative">
-              <Icon
-                name="search"
-                className="pointer-events-none absolute left-3 top-3.5 size-5 text-muted"
-              />
-
-              <input
-                type="search"
-                aria-label={t("premium.searchProducts")}
-                value={productSearch}
-                onChange={(e) => setProductSearch(e.target.value)}
-                placeholder={t("premium.searchProducts")}
-                className="min-h-12 w-full rounded-xl border border-line bg-surface pl-11 pr-4 text-sm text-ink placeholder:text-muted"
-              />
-            </div>
-          </div>
-
           <StateBlock
             loading={menu.isLoading}
             error={menu.isError}
             onRetry={() => menu.refetch()}
           />
 
-          {menu.isSuccess && categories.length === 0 && (
-            <p className="my-6 rounded-xl border border-dashed border-line p-5 text-center text-sm text-muted">
-              {t("premium.noProducts")}
-            </p>
-          )}
-          <div className="no-scrollbar mb-5 flex gap-2 overflow-x-auto pb-2">
+          <div className="no-scrollbar mb-4 flex gap-2 overflow-x-auto pb-2">
             <button
+              type="button"
               onClick={() => setActiveCat("all")}
-              className={`min-h-11 shrink-0 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold ${
+              className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold ${
                 activeCat === "all"
                   ? "bg-action text-on-action"
-                  : "bg-overlay/10 text-muted"
+                  : "border border-line bg-surface text-muted"
               }`}
             >
               {t("all")}
             </button>
-            {menu.data?.map((c) => (
+
+            {menu.data?.map((category) => (
               <button
-                key={c.id}
-                onClick={() => setActiveCat(c.id)}
-                className={`min-h-11 shrink-0 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold ${
-                  activeCat === c.id
+                key={category.id}
+                type="button"
+                onClick={() => setActiveCat(category.id)}
+                className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold ${
+                  activeCat === category.id
                     ? "bg-action text-on-action"
-                    : "bg-overlay/10 text-muted"
+                    : "border border-line bg-surface text-muted"
                 }`}
               >
-                {isEn ? c.nameEn : c.nameEs}
+                {isEn ? category.nameEn : category.nameEs}
               </button>
             ))}
           </div>
 
-          {categories.map((c) => (
-            <div key={c.id} className="mb-8">
+          {categories.map((category) => (
+            <div key={category.id} className="mb-8">
               <h2 className="mb-3 text-lg font-bold text-accent">
-                {isEn ? c.nameEn : c.nameEs}
+                {isEn ? category.nameEn : category.nameEs}
               </h2>
+
               <div className="grid gap-3 sm:grid-cols-2">
-                {c.products.map((p) => {
-                  const qty = cart[p.id]?.quantity ?? 0;
+                {category.products.map((product) => {
+                  const qty = cart[product.id]?.quantity ?? 0;
+
                   return (
-                    <div
-                      key={p.id}
-                      className={`group flex min-w-0 flex-col justify-between rounded-2xl p-4 transition duration-200 ${
+                    <article
+                      key={product.id}
+                      className={`flex min-w-0 flex-col justify-between rounded-2xl border p-4 ${
                         qty > 0
-                          ? "kg-gold kg-state-card"
-                          : "kg-surface hover:border-accent/50"
+                          ? "border-caramelo/60 bg-caramelo/10"
+                          : "border-line bg-surface"
                       }`}
                     >
                       <div>
-                        <div className="flex items-start justify-between gap-2">
-                          <h3 className="break-words text-base font-semibold tracking-tight">
-                            {nameOf(p)}
-                          </h3>
+                        <h3 className="font-bold">{nameOf(product)}</h3>
 
-                          {qty > 0 && (
-                            <span className="kg-gold kg-state-badge shrink-0 rounded-lg px-2 py-1 text-[10px] font-semibold">
-                              {qty}×
-                            </span>
-                          )}
-                        </div>
-                        <p className="mt-0.5 line-clamp-2 text-xs text-muted">
-                          {isEn ? p.descriptionEn : p.descriptionEs}
+                        <p className="mt-1 line-clamp-2 text-xs text-muted">
+                          {isEn ? product.descriptionEn : product.descriptionEs}
                         </p>
                       </div>
-                      <div className="mt-3 flex items-center justify-between">
-                        <span className="font-bold text-accent">
-                          {formatMoney(p.price, lang)}
+
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-extrabold text-accent">
+                          {formatMoney(product.price, lang)}
                         </span>
+
                         {qty === 0 ? (
                           <button
-                            onClick={() => add(p.id)}
-                            className="kg-primary min-h-11 rounded-xl px-4 py-2 text-sm font-semibold active:scale-[0.98]"
+                            type="button"
+                            disabled={busy}
+                            onClick={() => add(product.id)}
+                            className="kg-gold kg-play-action min-h-10 rounded-xl px-3 py-2 text-sm"
                           >
                             + {t("waiter.add")}
                           </button>
                         ) : (
                           <div className="flex items-center gap-2">
                             <button
-                              onClick={() => remove(p.id)}
-                              className="size-11 shrink-0 rounded-xl bg-overlay/10 text-lg font-bold"
-                            ></button>
-                            <span className="w-5 text-center font-bold">
+                              type="button"
+                              aria-label={`− ${nameOf(product)}`}
+                              disabled={busy}
+                              onClick={() => remove(product.id)}
+                              className="size-10 rounded-xl border border-line bg-raised text-lg font-bold"
+                            >
+                              −
+                            </button>
+
+                            <span className="w-6 text-center font-bold tabular-nums">
                               {qty}
                             </span>
+
                             <button
-                              onClick={() => add(p.id)}
-                              className="h-9 w-9 rounded-full bg-action text-lg font-bold text-on-action"
+                              type="button"
+                              aria-label={`+ ${nameOf(product)}`}
+                              disabled={busy}
+                              onClick={() => add(product.id)}
+                              className="kg-gold kg-play-action size-10 rounded-xl text-lg"
                             >
                               +
                             </button>
                           </div>
                         )}
                       </div>
-                    </div>
+                    </article>
                   );
                 })}
               </div>
@@ -348,185 +552,228 @@ export default function TableOrder() {
           ))}
         </section>
 
-        {/* ---------- Cuenta ---------- */}
+        {/* =================================
+            CUENTA DE LA MESA
+            ================================= */}
+
         <aside
           ref={cartRef}
-          className="min-w-0 scroll-mt-20 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto"
+          className="min-w-0 scroll-mt-20 lg:sticky lg:top-24 lg:self-start"
         >
-          <div className="kg-surface space-y-5 rounded-2xl p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-3 border-b border-line pb-4">
-              <div className="flex items-center gap-3">
-                <span className="kg-gold kg-kpi-icon">
-                  <Icon name="receipt" />
-                </span>
-
-                <h2 className="text-base font-semibold">
-                  {t("waiter.account")}
-                </h2>
-              </div>
-
-              {cartCount > 0 && (
-                <span className="kg-gold kg-state-badge rounded-lg px-2 py-1 text-xs font-semibold">
-                  {cartCount}
-                </span>
-              )}
-            </div>
+          <div className="space-y-5 rounded-3xl border border-line bg-surface p-4 sm:p-5">
+            <h2 className="flex items-center gap-2 text-lg font-bold">
+              <Icon name="receipt" className="size-5 text-accent" />
+              {t("waiter.account")}
+            </h2>
 
             {order && <Progress status={order.status} />}
 
-            {/* Ya pedido */}
+            {/* PRODUCTOS REGISTRADOS */}
+
             {order && (
-              <div>
+              <section>
                 <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">
                   {t("waiter.alreadyOrdered")}
                 </h3>
-                <ul className="space-y-1.5 text-sm">
-                  {order.items.map((i) => (
-                    <li key={i.id} className="flex justify-between gap-3">
-                      <span>
-                        {i.quantity}× {nameOf(i.product)}
-                        {i.notes && (
-                          <em className="block text-xs text-muted">
-                            {i.notes}
-                          </em>
+
+                <ul className="space-y-2 text-sm">
+                  {order.items.map((item) => (
+                    <li key={item.id} className="flex justify-between gap-3">
+                      <div className="min-w-0">
+                        <span className="wrap-break-word">
+                          {item.quantity}× {nameOf(item.product)}
+                        </span>
+
+                        {item.notes && (
+                          <p className="mt-1 wrap-break-word text-xs italic text-muted">
+                            {item.notes}
+                          </p>
                         )}
-                      </span>
-                      <span className="text-muted">
-                        {formatMoney(i.quantity * i.unitPrice, lang)}
+                      </div>
+
+                      <span className="shrink-0 text-muted">
+                        {formatMoney(item.quantity * item.unitPrice, lang)}
                       </span>
                     </li>
                   ))}
                 </ul>
-                <div className="kg-gold kg-kpi mt-4 rounded-xl p-4">
-                  <p className="text-xs font-medium text-muted">
-                    {t("waiter.total")}
-                  </p>
 
-                  <p className="mt-1 break-words text-2xl font-bold tracking-tight tabular-nums text-accent">
+                <div className="mt-3 flex justify-between border-t border-line pt-3 font-bold">
+                  <span>{t("waiter.total")}</span>
+                  <span className="text-accent">
                     {formatMoney(total, lang)}
-                  </p>
+                  </span>
                 </div>
-              </div>
+              </section>
             )}
 
-            {/* Nuevo pedido */}
-            <div>
+            {/* NUEVO PEDIDO */}
+
+            <section>
               <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">
                 {t("waiter.newOrder")}
               </h3>
+
               {cartLines.length === 0 ? (
                 <p className="text-sm text-muted">{t("waiter.emptyCart")}</p>
               ) : (
                 <>
                   <ul className="space-y-3">
-                    {cartLines.map((l) => (
+                    {cartLines.map((line) => (
                       <li
-                        key={l.product.id}
-                        className="rounded-xl border border-line bg-raised/50 p-3"
+                        key={line.product.id}
+                        className="rounded-xl border border-line bg-raised p-3"
                       >
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-sm font-semibold">
-                            {nameOf(l.product)}
+                            {nameOf(line.product)}
                           </span>
+
                           <div className="flex items-center gap-2">
                             <button
-                              onClick={() => remove(l.product.id)}
-                              className="h-8 w-8 rounded-full bg-overlay/10 text-lg"
+                              type="button"
+                              aria-label={`− ${nameOf(line.product)}`}
+                              disabled={busy}
+                              onClick={() => remove(line.product.id)}
+                              className="size-9 rounded-lg border border-line bg-surface text-lg"
                             >
                               −
                             </button>
+
                             <span className="w-5 text-center font-bold">
-                              {l.quantity}
+                              {line.quantity}
                             </span>
+
                             <button
-                              onClick={() => add(l.product.id)}
-                              className="h-8 w-8 rounded-full bg-action text-lg font-bold text-on-action"
+                              type="button"
+                              aria-label={`+ ${nameOf(line.product)}`}
+                              disabled={busy}
+                              onClick={() => add(line.product.id)}
+                              className="kg-gold kg-play-action size-9 rounded-lg text-lg"
                             >
                               +
                             </button>
                           </div>
                         </div>
+
                         <input
-                          value={l.notes}
-                          onChange={(e) =>
-                            setNote(l.product.id, e.target.value)
+                          value={line.notes}
+                          disabled={busy}
+                          onChange={(event) =>
+                            setNote(line.product.id, event.target.value)
                           }
-                          placeholder={t("waiter.notePlaceholder")}
-                          className="mt-3 min-h-10 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted"
                           aria-label={t("waiter.notePlaceholder")}
+                          placeholder={t("waiter.notePlaceholder")}
+                          className="mt-3 w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs"
                         />
                       </li>
                     ))}
                   </ul>
+
                   <button
+                    type="button"
                     onClick={() => send.mutate()}
-                    disabled={send.isPending}
-                    className="mt-4 w-full rounded-2xl bg-action py-3 font-bold text-on-action transition hover:brightness-110 disabled:opacity-60"
+                    disabled={busy}
+                    className="kg-gold kg-play-action mt-4 min-h-12 w-full gap-2 rounded-xl px-3 py-3 text-sm"
                   >
+                    <Icon name="arrow" className="size-5" />
+
                     {send.isPending
                       ? t("waiter.sending")
-                      : `📤 ${t("waiter.send")} · ${formatMoney(cartTotal, lang)}`}
+                      : `${t("waiter.send")} · ${formatMoney(cartTotal, lang)}`}
                   </button>
                 </>
               )}
-            </div>
+            </section>
 
-            {/* Acciones según el estado del pedido */}
+            {/* ESPERANDO A COCINA */}
+
             {(order?.status === "PENDING" || order?.status === "PREPARING") && (
-              <p className="rounded-xl bg-sky-500/10 px-3 py-2 text-sm text-tone-blue">
-                ☕ {t("waiter.waitingKitchen")}
+              <p className="kg-preparing kg-play-badge flex items-center gap-2 rounded-xl p-3 text-sm">
+                <Icon name="coffee" className="size-5" />
+                {t("waiter.waitingKitchen")}
               </p>
             )}
 
+            {/* PRODUCTOS SIN ENVIAR */}
+
+            {cartCount > 0 &&
+              (order?.status === "READY" || order?.status === "DELIVERED") && (
+                <p className="kg-play-note rounded-xl p-3 text-xs">
+                  {t("rush.unsentCart")}
+                </p>
+              )}
+
+            {/* CONFIRMAR ENTREGA */}
+
             {order?.status === "READY" && (
               <button
+                type="button"
                 onClick={() => deliver.mutate()}
-                disabled={deliver.isPending}
-                className="w-full rounded-2xl bg-fuchsia-700 py-3.5 text-lg font-semibold text-white disabled:opacity-60"
+                disabled={busy || cartCount > 0}
+                className="kg-ready kg-play-action min-h-12 w-full gap-2 rounded-xl px-3 py-3 text-base"
               >
-                🛎️{" "}
+                <Icon name="bell" className="size-5" />
+
                 {deliver.isPending
                   ? t("waiter.delivering")
                   : t("waiter.deliver")}
               </button>
             )}
 
+            {/* REGISTRAR PAGO */}
+
             {order?.status === "DELIVERED" && (
-              <div className="space-y-3 border-t border-line pt-4">
+              <section className="space-y-3 border-t border-line pt-4">
                 <h3 className="text-xs font-bold uppercase tracking-wide text-muted">
                   {t("waiter.payWith")}
                 </h3>
+
                 <div className="grid grid-cols-3 gap-2">
-                  {METHODS.map((m) => (
+                  {METHODS.map((paymentMethod) => (
                     <button
-                      key={m}
-                      onClick={() => setMethod(m)}
-                      aria-pressed={method === m}
-                      className={`min-h-20 rounded-xl border-2 px-1.5 py-3 text-center text-[11px] font-semibold transition ${
-                        method === m
-                          ? "border-emerald-400 bg-emerald-500/15 text-tone-green"
-                          : "border-line text-muted hover:bg-overlay/5"
+                      key={paymentMethod}
+                      type="button"
+                      disabled={busy}
+                      aria-pressed={method === paymentMethod}
+                      onClick={() => setMethod(paymentMethod)}
+                      className={`min-w-0 rounded-xl px-1.5 py-3 text-center text-[11px] font-bold ${
+                        method === paymentMethod
+                          ? "kg-free kg-play-chip"
+                          : "border border-line bg-raised text-muted"
                       }`}
                     >
-                      <span className="block text-xl">{METHOD_ICON[m]}</span>
-                      {t(`waiter.methods.${m}`)}
+                      <span className="mb-1 block text-xl">
+                        {METHOD_ICON[paymentMethod]}
+                      </span>
+
+                      {t(`waiter.methods.${paymentMethod}`)}
                     </button>
                   ))}
                 </div>
+
                 <button
+                  type="button"
                   onClick={() => pay.mutate()}
-                  disabled={pay.isPending}
-                  className="w-full rounded-2xl bg-emerald-700 py-3.5 text-lg font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
+                  disabled={busy || cartCount > 0}
+                  className="kg-free kg-play-action min-h-13 w-full gap-2 rounded-xl px-3 py-3 text-base"
                 >
+                  <Icon name="check" className="size-5" />
+
                   {pay.isPending
                     ? t("waiter.charging")
-                    : `✅ ${t("waiter.charge", { amount: formatMoney(total, lang) })}`}
+                    : t("waiter.charge", {
+                        amount: formatMoney(total, lang),
+                      })}
                 </button>
-              </div>
+              </section>
             )}
 
             {hasError && (
-              <p className="rounded-xl bg-red-500/10 px-3 py-2 text-sm text-tone-red">
+              <p
+                role="alert"
+                className="kg-urgent kg-play-badge rounded-xl p-3 text-sm"
+              >
                 {t("waiter.actionError")}
               </p>
             )}
@@ -534,18 +781,24 @@ export default function TableOrder() {
         </aside>
       </div>
 
-      {/* Barra inferior solo en celular */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden">
+      {/* BARRA INFERIOR PARA MOVILES */}
+
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 p-3 backdrop-blur lg:hidden">
         <button
+          type="button"
           onClick={() =>
             cartRef.current?.scrollIntoView({
               behavior: "smooth",
               block: "start",
             })
           }
-          className="kg-primary flex min-h-12 w-full items-center justify-between gap-2 rounded-xl px-4 py-3 text-sm font-semibold"
+          className="flex min-h-12 w-full items-center justify-between rounded-xl bg-action px-4 py-3 font-bold text-on-action"
         >
-          <span>🧾 {t("waiter.viewOrder")}</span>
+          <span className="flex items-center gap-2">
+            <Icon name="receipt" className="size-5" />
+            {t("waiter.viewOrder")}
+          </span>
+
           {cartCount > 0 && (
             <span>
               {cartCount} · {formatMoney(cartTotal, lang)}

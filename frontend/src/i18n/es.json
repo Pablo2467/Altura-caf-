@@ -1,4 +1,3 @@
-
 {
   "brand": "Altura Café",
   "heroTitle": "Bienvenido a Altura Café",
@@ -136,7 +135,96 @@
       "emailTaken": "Ya existe una cuenta con ese correo.",
       "saveError": "No se pudo guardar. Revisa los datos e intenta de nuevo.",
       "actionError": "No se pudo completar la acción.",
-      "loadError": "No pudimos cargar el personal"
+      "loadError": "No pudimos cargar el personal",
+      "management": "Gestión administrativa",
+      "branch": "Sede asignada",
+      "branches": "Establecimientos",
+      "allBranches": "Todas las sedes",
+      "allRoles": "Todos los roles",
+      "allStatuses": "Todos los estados",
+      "totalStaff": "Personal total",
+      "activeStaff": "Personal activo",
+      "inactiveStaff": "Personal inactivo",
+      "activeBranches": "Sedes activas",
+      "globalAdmin": "Administrador global",
+      "localAdmin": "Administrador local",
+      "currentBranch": "Sede actual",
+      "globalStaffScope": "Gestión multisede de personal",
+      "unassigned": "Sin sede asignada",
+      "branchSummary": "{{active}} activos · {{inactive}} inactivos",
+      "branchRequired": "Selecciona una sede activa.",
+      "branchLocked": "No tienes autorización para cambiar esta sede.",
+      "deactivateToEdit": "Desactiva primero al empleado para cambiar su sede o rol.",
+      "noBranches": "No hay sedes disponibles.",
+      "results": "Mostrando {{shown}} de {{total}} personas",
+      "clearFilters": "Limpiar filtros",
+      "saved": "Cambios guardados correctamente.",
+      "conflict": "La operación presenta un conflicto. Revisa las tareas pendientes o los datos del empleado.",
+      "accessDenied": "No tienes permisos para realizar esta operación.",
+      "sessionExpired": "Tu sesión ha cambiado. Inicia sesión nuevamente.",
+      "passwordLength": "La contraseña debe tener al menos 8 caracteres y un máximo de 72 bytes.",
+      "showPassword": "Mostrar contraseña",
+      "hidePassword": "Ocultar contraseña",
+      "archived": "Archivado",
+      "archivedStaff": "Personal archivado",
+      "delete": "Eliminar",
+      "deleteWord": "ELIMINAR",
+      "deletePrompt": "Escribe {{word}} para confirmar",
+      "dismiss": "Cerrar notificación",
+      "lifecycleSummary": "{{total}} personas · {{active}} activas · {{inactive}} inactivas · {{archived}} archivadas",
+      "branchLifecycleSummary": "{{active}} activos · {{inactive}} inactivos · {{archived}} archivados",
+      "archivedOn": "Archivado el {{date}}",
+      "historyProtected": "Este empleado tiene historial operativo asociado. Puedes archivarlo, pero no eliminarlo definitivamente.",
+      "archiveProtected": "Historial conservado. Cuenta sin acceso.",
+      "filter": {
+        "active": "Activos",
+        "inactive": "Inactivos",
+        "archived": "Archivados",
+        "all": "Todos"
+      },
+      "emptyState": {
+        "active": "No hay empleados activos con estos filtros.",
+        "inactive": "No hay empleados inactivos con estos filtros.",
+        "archived": "No hay empleados archivados con estos filtros.",
+        "all": "No hay personas con estos filtros."
+      },
+      "action": {
+        "activate": {
+          "title": "Reactivar empleado",
+          "description": "Vas a reactivar la cuenta de {{name}}.",
+          "warning": "El empleado podrá iniciar sesión nuevamente con los permisos de su sede y rol actuales.",
+          "button": "Reactivar",
+          "success": "{{name}} ha sido reactivado correctamente."
+        },
+        "deactivate": {
+          "title": "Desactivar empleado",
+          "description": "Vas a desactivar temporalmente la cuenta de {{name}}.",
+          "warning": "Se invalidarán sus sesiones. El historial se conservará. No se permite desactivar empleados con operaciones pendientes.",
+          "button": "Desactivar",
+          "success": "{{name}} ha sido desactivado correctamente."
+        },
+        "archive": {
+          "title": "Archivar empleado",
+          "description": "Vas a archivar la cuenta de {{name}}.",
+          "warning": "La cuenta desaparecerá del listado habitual, pero conservará su historial. Podrás restaurarla posteriormente.",
+          "button": "Archivar",
+          "success": "{{name}} ha sido archivado correctamente."
+        },
+        "restore": {
+          "title": "Restaurar empleado",
+          "description": "Vas a restaurar la cuenta archivada de {{name}}.",
+          "warning": "La cuenta volverá al listado de inactivos. Deberás reactivarla por separado para permitir el acceso.",
+          "button": "Restaurar",
+          "success": "{{name}} ha sido restaurado como inactivo."
+        },
+        "delete": {
+          "title": "Eliminar definitivamente",
+          "description": "Vas a eliminar permanentemente la cuenta de {{name}}.",
+          "warning": "Esta acción no se puede deshacer. Solo se permite eliminar cuentas inactivas sin registros operativos asociados.",
+          "button": "Eliminar definitivamente",
+          "success": "La cuenta de {{name}} ha sido eliminada."
+        }
+      }
     },
     "dash": {
       "title": "Resumen de ventas",
@@ -195,7 +283,8 @@
       "pending": "En espera",
       "preparing": "Preparando",
       "ready": "¡Listo!",
-      "served": "Servida"
+      "served": "Servida",
+      "cleaning": "Por limpiar"
     },
     "readyBanner_one": "{{count}} mesa con pedido listo",
     "readyBanner_other": "{{count}} mesas con pedidos listos",
@@ -288,6 +377,54 @@
     "processing": "Procesando...",
     "itemsInCart": "{{count}} en el pedido",
     "noSearchTables": "No se encontraron mesas con estos filtros"
+  },
+  "rush": {
+    "title": "Kodelia Rush",
+    "subtitle": "Organiza y prioriza la atención de las mesas.",
+    "center": "Centro de atención",
+    "tables": "Mesas",
+    "mine": "Mis tareas",
+    "active": "Tareas activas",
+    "urgent": "Espera prolongada",
+    "recommended": "Siguiente tarea recomendada",
+    "queue": "Cola de atención",
+    "claim": "Tomar tarea",
+    "release": "Liberar tarea",
+    "complete": "Completar tarea",
+    "unassigned": "Sin asignar",
+    "assigned": "Responsable: {{name}}",
+    "assignedOther": "Asignada a otro empleado",
+    "priority": "Prioridad",
+    "age": "{{count}} min",
+    "empty": "No hay tareas pendientes de atención.",
+    "emptyMine": "Todavía no tienes tareas asignadas.",
+    "noBranch": "Tu cuenta no tiene una sede asignada.",
+    "error": "No fue posible actualizar la tarea. Revisa su estado e intenta nuevamente.",
+    "openOrder": "Abrir pedido",
+    "openBill": "Abrir cuenta",
+    "waitDelivery": "El pedido debe entregarse antes de cobrar.",
+    "registerAttention": "Solicitar atención",
+    "registerBill": "Solicitar cuenta",
+    "requestSuccess": "Solicitud registrada o ya existente.",
+    "manualRequests": "Solicitudes de servicio",
+    "manualHint": "Registra una solicitud para que el equipo de servicio pueda atenderla.",
+    "cleanTable": "Ver limpieza",
+    "cleaningBlocked": "Esta mesa está pendiente de limpieza. Completa la tarea en Rush antes de abrir otro pedido.",
+    "cleaningCount": "Por limpiar",
+    "clearFilter": "Ver todas las tareas",
+    "filteredTable": "Tareas de la mesa seleccionada",
+    "unsentCart": "Envía o retira los productos pendientes antes de confirmar la entrega o el pago.",
+    "taskTypes": {
+      "ATTENTION": "Atención solicitada",
+      "DELIVER_ORDER": "Pedido listo para entregar",
+      "REQUEST_BILL": "Cuenta solicitada",
+      "CLEAN_TABLE": "Limpiar mesa"
+    },
+    "descriptions": {
+      "ATTENTION": "Acércate a la mesa y atiende la solicitud.",
+      "DELIVER_ORDER": "Entrega los productos preparados al cliente.",
+      "REQUEST_BILL": "Consulta la cuenta y registra el pago.",
+      "CLEAN_TABLE": "Limpia y prepara la mesa para nuevos clientes."
+    }
   }
 }
-

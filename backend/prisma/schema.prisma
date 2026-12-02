@@ -7,7 +7,10 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ---------- ENUMS ----------
+// ============================================
+// ENUMS
+// ============================================
+
 enum Role {
   ADMIN
   WAITER
@@ -17,14 +20,15 @@ enum Role {
 enum TableStatus {
   AVAILABLE
   OCCUPIED
+  CLEANING
 }
 
 enum OrderStatus {
-  PENDING    // enviado al barista
-  PREPARING  // el barista lo está preparando
-  READY      // listo para entregar
-  DELIVERED  // entregado en la mesa
-  PAID       // cuenta pagada
+  PENDING
+  PREPARING
+  READY
+  DELIVERED
+  PAID
   CANCELLED
 }
 
@@ -34,7 +38,28 @@ enum PaymentMethod {
   TRANSFER
 }
 
-// MODELOS 
+// ============================================
+// KODELIA RUSH - ENUMS
+// ============================================
+
+enum ServiceTaskType {
+  ATTENTION
+  DELIVER_ORDER
+  REQUEST_BILL
+  CLEAN_TABLE
+}
+
+enum ServiceTaskStatus {
+  OPEN
+  CLAIMED
+  DONE
+  CANCELLED
+}
+
+// ============================================
+// SEDES
+// ============================================
+
 model Branch {
   id        Int      @id @default(autoincrement())
   name      String
@@ -51,6 +76,10 @@ model Branch {
   orders Order[]
 }
 
+// ============================================
+// USUARIOS
+// ============================================
+
 model User {
   id           Int      @id @default(autoincrement())
   name         String
@@ -61,9 +90,21 @@ model User {
   branchId     Int?
   createdAt    DateTime @default(now())
 
+  canManageAllBranches Boolean   @default(false)
+  sessionVersion       Int       @default(0)
+  archivedAt           DateTime?
+
   branch Branch? @relation(fields: [branchId], references: [id])
   orders Order[]
+
+  assignedTasks ServiceTask[] @relation("TaskAssignee")
+  createdTasks  ServiceTask[] @relation("TaskCreator")
+  finishedTasks ServiceTask[] @relation("TaskFinisher")
 }
+
+// ============================================
+// MESAS
+// ============================================
 
 model CafeTable {
   id       Int         @id @default(autoincrement())
@@ -74,8 +115,14 @@ model CafeTable {
   branch Branch  @relation(fields: [branchId], references: [id])
   orders Order[]
 
+  qrToken String? @unique
+
   @@unique([branchId, number])
 }
+
+// ============================================
+// CATEGORIAS
+// ============================================
 
 model Category {
   id        Int    @id @default(autoincrement())
@@ -86,13 +133,17 @@ model Category {
   products Product[]
 }
 
+// ============================================
+// PRODUCTOS
+// ============================================
+
 model Product {
   id            Int      @id @default(autoincrement())
   nameEs        String
   nameEn        String
   descriptionEs String
   descriptionEn String
-  price         Int // en pesos COP, sin decimales
+  price         Int
   imageUrl      String?
   available     Boolean  @default(true)
   categoryId    Int
@@ -101,6 +152,10 @@ model Product {
   category Category    @relation(fields: [categoryId], references: [id])
   items    OrderItem[]
 }
+
+// ============================================
+// PEDIDOS
+// ============================================
 
 model Order {
   id        Int         @id @default(autoincrement())
@@ -112,17 +167,24 @@ model Order {
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
 
-  table   CafeTable   @relation(fields: [tableId], references: [id])
-  branch  Branch      @relation(fields: [branchId], references: [id])
-  waiter  User        @relation(fields: [waiterId], references: [id])
-  items   OrderItem[]
-  payment Payment?
+  table        CafeTable     @relation(fields: [tableId], references: [id])
+  branch       Branch        @relation(fields: [branchId], references: [id])
+  waiter       User          @relation(fields: [waiterId], references: [id])
+  items        OrderItem[]
+  payment      Payment?
+  tableSession TableSession?
+
+  serviceTasks ServiceTask[]
 }
+
+// ============================================
+// PRODUCTOS DE UN PEDIDO
+// ============================================
 
 model OrderItem {
   id        Int     @id @default(autoincrement())
   quantity  Int
-  unitPrice Int // precio guardado al momento del pedido
+  unitPrice Int
   notes     String?
   orderId   Int
   productId Int
@@ -130,6 +192,10 @@ model OrderItem {
   order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product Product @relation(fields: [productId], references: [id])
 }
+
+// ============================================
+// PAGOS
+// ============================================
 
 model Payment {
   id        Int           @id @default(autoincrement())
@@ -139,4 +205,46 @@ model Payment {
   createdAt DateTime      @default(now())
 
   order Order @relation(fields: [orderId], references: [id])
+}
+
+// ============================================
+// KODELIA RUSH - TAREAS DE SERVICIO
+// ============================================
+
+model ServiceTask {
+  id     Int               @id @default(autoincrement())
+  type   ServiceTaskType
+  status ServiceTaskStatus @default(OPEN)
+
+  orderId      Int
+  createdById  Int?
+  assignedToId Int?
+  finishedById Int?
+
+  activeKey String? @unique
+
+  createdAt  DateTime  @default(now())
+  assignedAt DateTime?
+  finishedAt DateTime?
+  updatedAt  DateTime  @updatedAt
+
+  order      Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  createdBy  User? @relation("TaskCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  assignedTo User? @relation("TaskAssignee", fields: [assignedToId], references: [id], onDelete: Restrict)
+  finishedBy User? @relation("TaskFinisher", fields: [finishedById], references: [id], onDelete: Restrict)
+
+  @@index([orderId, type, status])
+  @@index([status, createdAt])
+  @@index([assignedToId, status])
+}
+
+model TableSession {
+  id         Int       @id @default(autoincrement())
+  orderId    Int       @unique
+  secretHash String    @unique
+  createdAt  DateTime  @default(now())
+  expiresAt  DateTime
+  closedAt   DateTime?
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
 }
