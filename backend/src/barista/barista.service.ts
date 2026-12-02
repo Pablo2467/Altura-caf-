@@ -1,16 +1,14 @@
 import { ConflictException, Injectable } from '@nestjs/common';
+
 import { OrderStatus, ServiceTaskType } from '@prisma/client';
 
 import { PrismaService } from '../prisma/prisma.service.js';
+
 import type { StaffUser } from '../orders/orders.service.js';
 
-import {
-  branchOf,
-  lockOrder,
-  ensureTask,
-} from '../rush/rush.helpers.js';
+import { branchOf, lockOrder, ensureTask } from '../rush/rush.helpers.js';
 
-const QUEUE = [
+const LEGACY_QUEUE: OrderStatus[] = [
   OrderStatus.PENDING,
   OrderStatus.PREPARING,
   OrderStatus.READY,
@@ -20,13 +18,25 @@ const QUEUE = [
 export class BaristaService {
   constructor(private readonly prisma: PrismaService) {}
 
+  // ========================================
+  // PEDIDOS DEL SISTEMA TRADICIONAL
+  // ========================================
+
   list(user: StaffUser) {
     return this.prisma.order.findMany({
       where: {
         branchId: branchOf(user),
-        status: { in: QUEUE },
+        productionManaged: false,
+
+        status: {
+          in: LEGACY_QUEUE,
+        },
       },
-      orderBy: { updatedAt: 'asc' },
+
+      orderBy: {
+        updatedAt: 'asc',
+      },
+
       select: {
         id: true,
         status: true,
@@ -35,19 +45,27 @@ export class BaristaService {
         updatedAt: true,
 
         table: {
-          select: { number: true },
+          select: {
+            number: true,
+          },
         },
 
         waiter: {
-          select: { name: true },
+          select: {
+            name: true,
+          },
         },
 
         items: {
-          orderBy: { id: 'asc' },
+          orderBy: {
+            id: 'asc',
+          },
+
           select: {
             id: true,
             quantity: true,
             notes: true,
+
             product: {
               select: {
                 nameEs: true,
@@ -61,21 +79,11 @@ export class BaristaService {
   }
 
   start(orderId: number, user: StaffUser) {
-    return this.move(
-      orderId,
-      user,
-      OrderStatus.PENDING,
-      OrderStatus.PREPARING,
-    );
+    return this.move(orderId, user, OrderStatus.PENDING, OrderStatus.PREPARING);
   }
 
   markReady(orderId: number, user: StaffUser) {
-    return this.move(
-      orderId,
-      user,
-      OrderStatus.PREPARING,
-      OrderStatus.READY,
-    );
+    return this.move(orderId, user, OrderStatus.PREPARING, OrderStatus.READY);
   }
 
   private async move(
@@ -89,15 +97,25 @@ export class BaristaService {
     return this.prisma.$transaction(async (tx) => {
       const order = await lockOrder(tx, orderId, branchId);
 
-      if (order.status !== from) {
+      if (order.productionManaged) {
         throw new ConflictException(
-          `El pedido está en estado ${order.status}; no se puede pasar a ${to}`,
+          'Este pedido debe gestionarse desde las estaciones de producción',
         );
       }
 
+      if (order.status !== from) {
+        throw new ConflictException('El pedido ya cambió de estado');
+      }
+
       const updated = await tx.order.update({
-        where: { id: orderId },
-        data: { status: to },
+        where: {
+          id: orderId,
+        },
+
+        data: {
+          status: to,
+        },
+
         select: {
           id: true,
           status: true,
@@ -106,12 +124,7 @@ export class BaristaService {
       });
 
       if (to === OrderStatus.READY) {
-        await ensureTask(
-          tx,
-          orderId,
-          ServiceTaskType.DELIVER_ORDER,
-          user.id,
-        );
+        await ensureTask(tx, orderId, ServiceTaskType.DELIVER_ORDER, user.id);
       }
 
       return updated;

@@ -25,6 +25,8 @@ import {
   finishTask,
 } from '../rush/rush.helpers.js';
 
+import { prepareProductionItems } from '../production/production.helpers.js';
+
 const CLOSED = [OrderStatus.PAID, OrderStatus.CANCELLED];
 
 export interface StaffUser {
@@ -128,11 +130,27 @@ export class OrdersService {
         );
       }
 
+      const branch = await tx.branch.findFirst({
+        where: {
+          id: branchId,
+          active: true,
+        },
+        select: {
+          productionEnabled: true,
+        },
+      });
+
+      if (!branch) {
+        throw new ConflictException('La sede no está disponible');
+      }
+
       const ids = [...new Set(dto.items.map((item) => item.productId))];
 
       const products = await tx.product.findMany({
         where: {
-          id: { in: ids },
+          id: {
+            in: ids,
+          },
           available: true,
         },
       });
@@ -158,15 +176,38 @@ export class OrdersService {
         where: {
           tableId: table.id,
           branchId,
-          status: { notIn: CLOSED },
+
+          status: {
+            notIn: CLOSED,
+          },
         },
-        orderBy: { id: 'desc' },
+
+        orderBy: {
+          id: 'desc',
+        },
       });
 
+      // ======================================
+      // PEDIDO NUEVO
+      // ======================================
+
       if (!open) {
+        const managed = branch.productionEnabled;
+
+        const prepared = await prepareProductionItems(
+          tx,
+          branchId,
+          managed,
+          itemsData,
+        );
+
         await tx.cafeTable.update({
-          where: { id: table.id },
-          data: { status: TableStatus.OCCUPIED },
+          where: {
+            id: table.id,
+          },
+          data: {
+            status: TableStatus.OCCUPIED,
+          },
         });
 
         return tx.order.create({
@@ -175,13 +216,32 @@ export class OrdersService {
             branchId,
             waiterId: user.id,
             notes: dto.notes,
-            items: { create: itemsData },
+            productionManaged: managed,
+
+            items: {
+              create: prepared,
+            },
           },
-          include: { items: true },
+
+          include: {
+            items: true,
+          },
         });
       }
 
-      // Cancelar entregas que dejaron de ser válidas.
+      // ======================================
+      // AMPLIAR PEDIDO EXISTENTE
+      // ======================================
+
+      const prepared = await prepareProductionItems(
+        tx,
+        branchId,
+        open.productionManaged,
+        itemsData,
+      );
+
+      // Cancelar solicitudes que dejaron
+      // de corresponder al estado del pedido.
 
       await finishTask(
         tx,
@@ -191,17 +251,36 @@ export class OrdersService {
         ServiceTaskStatus.CANCELLED,
       );
 
+      await finishTask(
+        tx,
+        open.id,
+        ServiceTaskType.REQUEST_BILL,
+        user.id,
+        ServiceTaskStatus.CANCELLED,
+      );
+
+      // Solo los productos nuevos entran
+      // en la cola de produccion.
+
       await tx.orderItem.createMany({
-        data: itemsData.map((item) => ({
+        data: prepared.map((item) => ({
           ...item,
           orderId: open.id,
         })),
       });
 
       return tx.order.update({
-        where: { id: open.id },
-        data: { status: OrderStatus.PENDING },
-        include: { items: true },
+        where: {
+          id: open.id,
+        },
+
+        data: {
+          status: OrderStatus.PENDING,
+        },
+
+        include: {
+          items: true,
+        },
       });
     });
   }

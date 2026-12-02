@@ -9,6 +9,7 @@ import { useQrText } from "../../i18n/qrTranslations";
 import Icon from "../../components/Icon";
 
 import type { IconName } from "../../components/Icon";
+import { useProductionText } from "../../i18n/productionTranslations";
 
 interface AdminTab {
   to: string;
@@ -23,6 +24,8 @@ export default function AdminLayout() {
 
   const { s } = useQrText();
 
+  const { s: production } = useProductionText();
+
   const location = useLocation();
 
   const user = useAuthStore((state) => state.user);
@@ -35,6 +38,12 @@ export default function AdminLayout() {
       label: t("admin.nav.dashboard"),
       icon: "dashboard",
       end: true,
+    },
+    {
+      to: "/admin/production",
+      label: production.title,
+      icon: "coffee",
+      end: false,
     },
 
     {

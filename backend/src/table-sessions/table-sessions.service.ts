@@ -756,7 +756,6 @@ export class TableSessionsService {
     );
   }
 
-
   async requestService(
     qrToken: string,
     authorization: string | undefined,
@@ -774,9 +773,7 @@ export class TableSessionsService {
           async (tx) => {
             const initial = await this.requireSession(tx, qrToken, secretHash);
 
-
             await this.lockOrder(tx, initial.orderId);
-
 
             const session = await this.requireSession(tx, qrToken, secretHash);
 
@@ -848,8 +845,9 @@ export class TableSessionsService {
                 orderId: session.orderId,
                 type,
 
-                status: ServiceTaskStatus.OPEN,
+                activeKey: `${session.orderId}:${type}`,
 
+                status: ServiceTaskStatus.OPEN,
                 createdById: null,
               },
             });

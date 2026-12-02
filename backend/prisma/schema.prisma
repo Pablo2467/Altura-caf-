@@ -74,6 +74,9 @@ model Branch {
   users  User[]
   tables CafeTable[]
   orders Order[]
+
+  productionEnabled  Boolean             @default(false)
+  productionStations ProductionStation[]
 }
 
 // ============================================
@@ -100,6 +103,10 @@ model User {
   assignedTasks ServiceTask[] @relation("TaskAssignee")
   createdTasks  ServiceTask[] @relation("TaskCreator")
   finishedTasks ServiceTask[] @relation("TaskFinisher")
+
+  productionMemberships  ProductionMember[]
+  productionStartedItems OrderItem[]        @relation("ProductionStarter")
+  productionReadyItems   OrderItem[]        @relation("ProductionFinisher")
 }
 
 // ============================================
@@ -149,6 +156,8 @@ model Product {
   categoryId    Int
   createdAt     DateTime @default(now())
 
+  productionRoutes ProductionRoute[]
+
   category Category    @relation(fields: [categoryId], references: [id])
   items    OrderItem[]
 }
@@ -175,6 +184,8 @@ model Order {
   tableSession TableSession?
 
   serviceTasks ServiceTask[]
+
+  productionManaged Boolean @default(false)
 }
 
 // ============================================
@@ -189,8 +200,24 @@ model OrderItem {
   orderId   Int
   productId Int
 
-  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product Product @relation(fields: [productId], references: [id])
+  order            Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product          Product           @relation(fields: [productId], references: [id])
+  stationId        Int?
+  productionStatus ProductionStatus?
+  queuedAt         DateTime?
+  startedAt        DateTime?
+  readyAt          DateTime?
+  startedById      Int?
+  readyById        Int?
+  targetMinutes    Int?
+
+  station   ProductionStation? @relation(fields: [stationId], references: [id], onDelete: Restrict)
+  startedBy User?              @relation("ProductionStarter", fields: [startedById], references: [id], onDelete: Restrict)
+  readyBy   User?              @relation("ProductionFinisher", fields: [readyById], references: [id], onDelete: Restrict)
+
+  @@index([stationId, productionStatus])
+  @@index([startedById])
+  @@index([readyById])
 }
 
 // ============================================
@@ -247,4 +274,51 @@ model TableSession {
   closedAt   DateTime?
 
   order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+}
+
+enum ProductionStatus {
+  PENDING
+  PREPARING
+  READY
+}
+
+model ProductionStation {
+  id            Int      @id @default(autoincrement())
+  branchId      Int
+  code          String
+  nameEs        String
+  nameEn        String
+  targetMinutes Int      @default(10)
+  createdAt     DateTime @default(now())
+
+  branch  Branch             @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  routes  ProductionRoute[]
+  members ProductionMember[]
+  items   OrderItem[]
+
+  @@unique([branchId, code])
+  @@unique([id, branchId])
+}
+
+model ProductionRoute {
+  branchId  Int
+  productId Int
+  stationId Int
+
+  product Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  station ProductionStation @relation(fields: [stationId, branchId], references: [id, branchId], onDelete: Restrict)
+
+  @@id([branchId, productId])
+  @@index([stationId, branchId])
+}
+
+model ProductionMember {
+  stationId Int
+  userId    Int
+
+  station ProductionStation @relation(fields: [stationId], references: [id], onDelete: Cascade)
+  user    User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([stationId, userId])
+  @@index([userId])
 }
