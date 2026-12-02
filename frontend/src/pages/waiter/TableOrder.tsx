@@ -10,6 +10,8 @@ import { apiGet, apiPatch, apiPost } from "../../services/api";
 
 import { useAuthStore } from "../../stores/authStore";
 
+import CustomerSessionPanel from "./CustomerSessionPanel";
+
 import type {
   Category,
   OrderStatus,
@@ -423,10 +425,15 @@ function TableOrderContent() {
 
       {/* SOLICITUDES DE RUSH */}
 
-      {order && table.status === "OCCUPIED" && (
-        <RushTableActions key={order.id} tableId={id} />
+      {order && (
+        <CustomerSessionPanel
+          key={`session-${id}-${order.id}`}
+          tableId={id}
+          orderId={order.id}
+        />
       )}
 
+      {order && <RushTableActions key={id} tableId={id} />}
       <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         {/* =================================
             CATALOGO DE PRODUCTOS

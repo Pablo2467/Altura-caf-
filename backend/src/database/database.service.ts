@@ -17,6 +17,7 @@ const TABLE_ORDER = [
 const HIDDEN_COLUMNS = new Set([
   'passwordHash',
   'sessionVersion',
+  'secretHash',
 ]);
 
 type ColumnKind = 'enum' | 'date' | 'boolean' | 'number' | 'text';
