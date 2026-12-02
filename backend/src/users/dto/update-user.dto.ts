@@ -3,22 +3,36 @@ import {
   IsBoolean,
   IsEmail,
   IsEnum,
+  IsInt,
   IsNotEmpty,
-  IsOptional,
   IsString,
   MaxLength,
+  Min,
+  ValidateIf,
 } from 'class-validator';
 
 export class UpdateUserDto {
-  @IsOptional() @IsString() @IsNotEmpty() @MaxLength(60)
+  @ValidateIf((_, value) => value !== undefined)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(60)
   name?: string;
 
-  @IsOptional() @IsEmail() @MaxLength(120)
+  @ValidateIf((_, value) => value !== undefined)
+  @IsEmail()
+  @MaxLength(120)
   email?: string;
 
-  @IsOptional() @IsEnum(Role)
+  @ValidateIf((_, value) => value !== undefined)
+  @IsEnum(Role)
   role?: Role;
 
-  @IsOptional() @IsBoolean()
+  @ValidateIf((_, value) => value !== undefined)
+  @IsBoolean()
   active?: boolean;
+
+  @ValidateIf((_, value) => value !== undefined)
+  @IsInt()
+  @Min(1)
+  branchId?: number;
 }
