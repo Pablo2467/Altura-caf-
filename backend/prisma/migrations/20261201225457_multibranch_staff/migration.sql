@@ -1,0 +1,3 @@
+ALTER TABLE "User"
+ADD COLUMN "canManageAllBranches" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN "sessionVersion" INTEGER NOT NULL DEFAULT 0;

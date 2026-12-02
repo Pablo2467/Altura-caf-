@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
@@ -33,23 +34,36 @@ interface StaffRequest {
 export class UsersController {
   constructor(private users: UsersService) {}
 
+  // ========================================
+  // LISTAR SEDES
+  // ========================================
+
   @Get('branches')
   branches(@Req() req: StaffRequest) {
     return this.users.listBranches(req.user);
   }
+
+  // ========================================
+  // LISTAR PERSONAL
+  // ========================================
 
   @Get()
   list(@Req() req: StaffRequest) {
     return this.users.list(req.user);
   }
 
+  // ========================================
+  // CREAR EMPLEADO
+  // ========================================
+
   @Post()
-  create(
-    @Body() dto: CreateUserDto,
-    @Req() req: StaffRequest,
-  ) {
+  create(@Body() dto: CreateUserDto, @Req() req: StaffRequest) {
     return this.users.create(dto, req.user);
   }
+
+  // ========================================
+  // EDITAR EMPLEADO
+  // ========================================
 
   @Patch(':id')
   update(
@@ -60,6 +74,10 @@ export class UsersController {
     return this.users.update(id, dto, req.user);
   }
 
+  // ========================================
+  // RESTABLECER CONTRASENA
+  // ========================================
+
   @Patch(':id/password')
   resetPassword(
     @Param('id', ParseIntPipe) id: number,
@@ -67,5 +85,32 @@ export class UsersController {
     @Req() req: StaffRequest,
   ) {
     return this.users.resetPassword(id, dto, req.user);
+  }
+
+  // ========================================
+  // ARCHIVAR EMPLEADO
+  // ========================================
+
+  @Patch(':id/archive')
+  archive(@Param('id', ParseIntPipe) id: number, @Req() req: StaffRequest) {
+    return this.users.archive(id, req.user);
+  }
+
+  // ========================================
+  // RESTAURAR EMPLEADO
+  // ========================================
+
+  @Patch(':id/restore')
+  restore(@Param('id', ParseIntPipe) id: number, @Req() req: StaffRequest) {
+    return this.users.restore(id, req.user);
+  }
+
+  // ========================================
+  // ELIMINAR DEFINITIVAMENTE
+  // ========================================
+
+  @Delete(':id')
+  remove(@Param('id', ParseIntPipe) id: number, @Req() req: StaffRequest) {
+    return this.users.remove(id, req.user);
   }
 }

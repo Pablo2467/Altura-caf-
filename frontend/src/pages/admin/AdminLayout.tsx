@@ -1,28 +1,35 @@
-import { NavLink, Outlet } from "react-router-dom";
+import {
+  Navigate,
+  NavLink,
+  Outlet,
+  useLocation,
+} from 'react-router-dom';
 
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 
-import Icon from "../../components/Icon";
+import Icon from '../../components/Icon';
+
+import { useAuthStore } from '../../stores/authStore';
 
 const TABS = [
   {
-    to: "/admin",
-    key: "dashboard",
+    to: '/admin',
+    key: 'dashboard',
     end: true,
   },
   {
-    to: "/admin/products",
-    key: "products",
+    to: '/admin/products',
+    key: 'products',
     end: false,
   },
   {
-    to: "/admin/staff",
-    key: "staff",
+    to: '/admin/staff',
+    key: 'staff',
     end: false,
   },
   {
-    to: "/admin/database",
-    key: "database",
+    to: '/admin/database',
+    key: 'database',
     end: false,
   },
 ] as const;
@@ -30,21 +37,52 @@ const TABS = [
 export default function AdminLayout() {
   const { t } = useTranslation();
 
+  const location = useLocation();
+
+  const user = useAuthStore(
+    (s) => s.user,
+  );
+
+  const isGlobal =
+    user?.role === 'ADMIN' &&
+    user.canManageAllBranches === true;
+
+  const tabs = TABS.filter(
+    (tab) =>
+      tab.key !== 'database' ||
+      isGlobal,
+  );
+
+  if (
+    !isGlobal &&
+    location.pathname.startsWith(
+      '/admin/database',
+    )
+  ) {
+    return (
+      <Navigate
+        to="/admin"
+        replace
+      />
+    );
+  }
+
   return (
     <div className="grid min-w-0 gap-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-7">
-      {/* Sidebar */}
 
       <aside className="min-w-0 lg:sticky lg:top-5 lg:self-start">
-        <div className="kg-surface rounded-2xl p-2 lg:p-3">
+
+        <div className="rounded-2xl border border-line bg-surface p-2 lg:p-3">
+
           <p className="hidden px-3 pb-3 pt-2 text-xs font-semibold uppercase tracking-widest text-muted lg:block">
-            {t("ui.workspace")}
+            {t('ui.workspace')}
           </p>
 
           <nav
-            aria-label={t("admin.title")}
+            aria-label={t('admin.title')}
             className="no-scrollbar flex gap-1 overflow-x-auto lg:flex-col"
           >
-            {TABS.map((tab) => (
+            {tabs.map((tab) => (
               <NavLink
                 key={tab.to}
                 to={tab.to}
@@ -52,12 +90,15 @@ export default function AdminLayout() {
                 className={({ isActive }) =>
                   `flex min-h-11 shrink-0 items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                     isActive
-                      ? "kg-gold kg-state-chip kg-state-active font-semibold"
-                      : "text-muted hover:bg-raised hover:text-ink"
+                      ? 'bg-action text-on-action'
+                      : 'text-muted hover:bg-raised hover:text-ink'
                   }`
                 }
               >
-                <Icon name={tab.key} className="size-5 shrink-0" />
+                <Icon
+                  name={tab.key}
+                  className="size-5 shrink-0"
+                />
 
                 {t(`admin.nav.${tab.key}`)}
               </NavLink>
@@ -66,11 +107,13 @@ export default function AdminLayout() {
         </div>
 
         <p className="hidden px-3 py-4 text-xs text-muted lg:block">
-          Kodelia Gastro · {t("roles.ADMIN")}
+          Kodelia Gastro · {
+            isGlobal
+              ? t('admin.staff.globalAdmin')
+              : t('admin.staff.localAdmin')
+          }
         </p>
       </aside>
-
-      {/* Contenido de la ruta activa */}
 
       <div className="min-w-0">
         <Outlet />

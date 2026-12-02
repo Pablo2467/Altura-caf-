@@ -226,9 +226,9 @@ model ServiceTask {
   updatedAt  DateTime  @updatedAt
 
   order      Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  createdBy  User? @relation("TaskCreator", fields: [createdById], references: [id], onDelete: SetNull)
-  assignedTo User? @relation("TaskAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
-  finishedBy User? @relation("TaskFinisher", fields: [finishedById], references: [id], onDelete: SetNull)
+  createdBy  User? @relation("TaskCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  assignedTo User? @relation("TaskAssignee", fields: [assignedToId], references: [id], onDelete: Restrict)
+  finishedBy User? @relation("TaskFinisher", fields: [finishedById], references: [id], onDelete: Restrict)
 
   @@index([orderId, type, status])
   @@index([status, createdAt])

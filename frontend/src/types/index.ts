@@ -27,7 +27,7 @@ export interface Category {
   products: Product[];
 }
 
-export type Role = 'ADMIN' | 'WAITER' | 'BARISTA';
+export type Role = "ADMIN" | "WAITER" | "BARISTA";
 
 export interface AuthUser {
   id: number;
@@ -35,6 +35,8 @@ export interface AuthUser {
   email: string;
   role: Role;
   branchId: number | null;
+  branchName: string | null;
+  canManageAllBranches: boolean;
 }
 
 export interface LoginResponse {
@@ -42,23 +44,17 @@ export interface LoginResponse {
   user: AuthUser;
 }
 
-export type TableStatus =
-  | 'AVAILABLE'
-  | 'OCCUPIED'
-  | 'CLEANING';
+export type TableStatus = "AVAILABLE" | "OCCUPIED" | "CLEANING";
 
 export type OrderStatus =
-  | 'PENDING'
-  | 'PREPARING'
-  | 'READY'
-  | 'DELIVERED'
-  | 'PAID'
-  | 'CANCELLED';
+  | "PENDING"
+  | "PREPARING"
+  | "READY"
+  | "DELIVERED"
+  | "PAID"
+  | "CANCELLED";
 
-export type PaymentMethod =
-  | 'CASH'
-  | 'CARD'
-  | 'TRANSFER';
+export type PaymentMethod = "CASH" | "CARD" | "TRANSFER";
 
 export interface TableSummary {
   id: number;
@@ -140,6 +136,12 @@ export interface AdminProduct extends Product {
   };
 }
 
+export interface StaffBranch {
+  id: number;
+  name: string;
+  active: boolean;
+}
+
 export interface StaffMember {
   id: number;
   name: string;
@@ -148,9 +150,13 @@ export interface StaffMember {
   active: boolean;
   branchId: number | null;
   createdAt: string;
+  archivedAt: string | null;
+  canManageAllBranches: boolean;
+  hasHistory: boolean;
+  branch: StaffBranch | null;
 }
 
-export type RangeKey = 'today' | '7d' | '30d';
+export type RangeKey = "today" | "7d" | "30d";
 
 export interface DashboardData {
   range: RangeKey;
@@ -230,7 +236,7 @@ export interface DbOverview {
 export interface DbColumn {
   name: string;
   type: string;
-  kind: 'enum' | 'date' | 'boolean' | 'number' | 'text';
+  kind: "enum" | "date" | "boolean" | "number" | "text";
   nullable: boolean;
   isPrimary: boolean;
   references: string | null;
@@ -248,16 +254,12 @@ export interface DbTableData {
 }
 
 export type ServiceTaskType =
-  | 'ATTENTION'
-  | 'DELIVER_ORDER'
-  | 'REQUEST_BILL'
-  | 'CLEAN_TABLE';
+  | "ATTENTION"
+  | "DELIVER_ORDER"
+  | "REQUEST_BILL"
+  | "CLEAN_TABLE";
 
-export type ServiceTaskStatus =
-  | 'OPEN'
-  | 'CLAIMED'
-  | 'DONE'
-  | 'CANCELLED';
+export type ServiceTaskStatus = "OPEN" | "CLAIMED" | "DONE" | "CANCELLED";
 
 export interface ServiceTask {
   id: number;
