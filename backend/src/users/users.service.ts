@@ -51,6 +51,8 @@ const PUBLIC = {
       assignedTasks: true,
       createdTasks: true,
       finishedTasks: true,
+      productionStartedItems: true,
+      productionReadyItems: true,
     },
   },
 } as const;
@@ -133,11 +135,15 @@ export class UsersService {
   // ========================================
 
   private hasHistory(user: PublicUser): boolean {
+    const count = user._count;
+
     return (
-      user._count.orders > 0 ||
-      user._count.assignedTasks > 0 ||
-      user._count.createdTasks > 0 ||
-      user._count.finishedTasks > 0
+      count.orders > 0 ||
+      count.assignedTasks > 0 ||
+      count.createdTasks > 0 ||
+      count.finishedTasks > 0 ||
+      count.productionStartedItems > 0 ||
+      count.productionReadyItems > 0
     );
   }
 
@@ -151,7 +157,9 @@ export class UsersService {
         _count.orders > 0 ||
         _count.assignedTasks > 0 ||
         _count.createdTasks > 0 ||
-        _count.finishedTasks > 0,
+        _count.finishedTasks > 0 ||
+        _count.productionStartedItems > 0 ||
+        _count.productionReadyItems > 0,
     };
   }
 

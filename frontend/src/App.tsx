@@ -1,45 +1,30 @@
+import { Navigate, Route, Routes } from "react-router-dom";
 
-import {
-  Navigate,
-  Route,
-  Routes,
-} from 'react-router-dom';
-
-// ==========================================
 // PAGINAS PUBLICAS
-// ==========================================
 
-import PublicMenu from './pages/public/PublicMenu';
-import CustomerTable from './pages/public/CustomerTable';
+import PublicMenu from "./pages/public/PublicMenu";
+import CustomerTable from "./pages/public/CustomerTable";
+import Login from "./pages/Login";
 
-import Login from './pages/Login';
-
-// ==========================================
 // ADMINISTRACION
-// ==========================================
 
-import AdminLayout from './pages/admin/AdminLayout';
-import AdminHome from './pages/admin/AdminHome';
-import AdminProducts from './pages/admin/AdminProducts';
-import AdminStaff from './pages/admin/AdminStaff';
-import AdminDatabase from './pages/admin/AdminDatabase';
-import AdminQr from './pages/admin/AdminQr';
+import AdminLayout from "./pages/admin/AdminLayout";
+import AdminHome from "./pages/admin/AdminHome";
+import AdminProducts from "./pages/admin/AdminProducts";
+import AdminStaff from "./pages/admin/AdminStaff";
+import AdminDatabase from "./pages/admin/AdminDatabase";
+import AdminQr from "./pages/admin/AdminQr";
+import AdminProduction from "./pages/admin/AdminProduction";
+import AdminOperations from "./pages/admin/AdminOperations";
 
-// ==========================================
-// MESEROS Y BARISTAS
-// ==========================================
 
-import WaiterHome from './pages/waiter/WaiterHome';
-import TableOrder from './pages/waiter/TableOrder';
-import BaristaHome from './pages/barista/BaristaHome';
+import WaiterHome from "./pages/waiter/WaiterHome";
+import TableOrder from "./pages/waiter/TableOrder";
+import BaristaHome from "./pages/barista/BaristaHome";
 
-// ==========================================
-// COMPONENTES DE SEGURIDAD
-// ==========================================
-
-import ProtectedRoute from './components/ProtectedRoute';
-import StaffLayout from './components/StaffLayout';
-import ConnectionBanner from './components/ConnectionBanner';
+import ProtectedRoute from "./components/ProtectedRoute";
+import StaffLayout from "./components/StaffLayout";
+import ConnectionBanner from "./components/ConnectionBanner";
 
 export default function App() {
   return (
@@ -47,123 +32,69 @@ export default function App() {
       <ConnectionBanner />
 
       <Routes>
-
         {/* RUTAS PUBLICAS */}
 
-        <Route
-          path="/"
-          element={<PublicMenu />}
-        />
+        <Route path="/" element={<PublicMenu />} />
 
-        <Route
-          path="/login"
-          element={<Login />}
-        />
+        <Route path="/login" element={<Login />} />
 
-        {/* KODELIA QR - CLIENTE */}
-
-        <Route
-          path="/table/:qrToken"
-          element={<CustomerTable />}
-        />
+        <Route path="/table/:qrToken" element={<CustomerTable />} />
 
         {/* ADMINISTRACION */}
 
-        <Route
-          element={
-            <ProtectedRoute
-              roles={['ADMIN']}
-            />
-          }
-        >
-          <Route
-            element={<StaffLayout />}
-          >
-            <Route
-              element={<AdminLayout />}
-            >
-              <Route
-                path="/admin"
-                element={<AdminHome />}
-              />
+        <Route element={<ProtectedRoute roles={["ADMIN"]} />}>
+          <Route element={<StaffLayout />}>
+            <Route element={<AdminLayout />}>
+              <Route path="/admin" element={<AdminHome />} />
+
+              <Route path="/admin/products" element={<AdminProducts />} />
+
+              <Route path="/admin/staff" element={<AdminStaff />} />
+
+              <Route path="/admin/database" element={<AdminDatabase />} />
+
+              <Route path="/admin/qr" element={<AdminQr />} />
+
+              <Route path="/admin/production" element={<AdminProduction />} />
+
+              {/* KODELIA PULSE */}
 
               <Route
-                path="/admin/products"
-                element={<AdminProducts />}
+                path="/admin/pulse"
+                element={<AdminOperations key="pulse" mode="pulse" />}
               />
 
-              <Route
-                path="/admin/staff"
-                element={<AdminStaff />}
-              />
+              {/* KODELIA FLOW */}
 
               <Route
-                path="/admin/database"
-                element={<AdminDatabase />}
-              />
-
-              <Route
-                path="/admin/qr"
-                element={<AdminQr />}
+                path="/admin/flow"
+                element={<AdminOperations key="flow" mode="flow" />}
               />
             </Route>
           </Route>
         </Route>
 
-        {/* MESERO */}
+        {/* MESEROS */}
 
-        <Route
-          element={
-            <ProtectedRoute
-              roles={['WAITER']}
-            />
-          }
-        >
-          <Route
-            element={<StaffLayout />}
-          >
-            <Route
-              path="/waiter"
-              element={<WaiterHome />}
-            />
+        <Route element={<ProtectedRoute roles={["WAITER"]} />}>
+          <Route element={<StaffLayout />}>
+            <Route path="/waiter" element={<WaiterHome />} />
 
-            <Route
-              path="/waiter/table/:tableId"
-              element={<TableOrder />}
-            />
+            <Route path="/waiter/table/:tableId" element={<TableOrder />} />
           </Route>
         </Route>
 
-        {/* BARISTA */}
+        {/* BARISTAS Y PRODUCCION */}
 
-        <Route
-          element={
-            <ProtectedRoute
-              roles={['BARISTA']}
-            />
-          }
-        >
-          <Route
-            element={<StaffLayout />}
-          >
-            <Route
-              path="/barista"
-              element={<BaristaHome />}
-            />
+        <Route element={<ProtectedRoute roles={["BARISTA"]} />}>
+          <Route element={<StaffLayout />}>
+            <Route path="/barista" element={<BaristaHome />} />
           </Route>
         </Route>
 
         {/* RUTA NO ENCONTRADA */}
 
-        <Route
-          path="*"
-          element={
-            <Navigate
-              to="/"
-              replace
-            />
-          }
-        />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
   );

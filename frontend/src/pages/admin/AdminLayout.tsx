@@ -6,6 +6,10 @@ import { useAuthStore } from "../../stores/authStore";
 
 import { useQrText } from "../../i18n/qrTranslations";
 
+import { useProductionText } from "../../i18n/productionTranslations";
+
+import { useOperationsText } from "../../i18n/operationsTranslations";
+
 import Icon from "../../components/Icon";
 
 import type { IconName } from "../../components/Icon";
@@ -21,7 +25,11 @@ interface AdminTab {
 export default function AdminLayout() {
   const { t } = useTranslation();
 
-  const { s } = useQrText();
+  const { s: qr } = useQrText();
+
+  const { s: production } = useProductionText();
+
+  const { s: operations } = useOperationsText();
 
   const location = useLocation();
 
@@ -35,6 +43,27 @@ export default function AdminLayout() {
       label: t("admin.nav.dashboard"),
       icon: "dashboard",
       end: true,
+    },
+
+    {
+      to: "/admin/pulse",
+      label: operations.pulse,
+      icon: "clock",
+      end: false,
+    },
+
+    {
+      to: "/admin/flow",
+      label: operations.flow,
+      icon: "table",
+      end: false,
+    },
+
+    {
+      to: "/admin/production",
+      label: production.title,
+      icon: "coffee",
+      end: false,
     },
 
     {
@@ -53,7 +82,7 @@ export default function AdminLayout() {
 
     {
       to: "/admin/qr",
-      label: s.title,
+      label: qr.title,
       icon: "table",
       end: false,
     },

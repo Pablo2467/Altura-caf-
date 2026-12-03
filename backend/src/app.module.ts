@@ -13,6 +13,8 @@ import { ReportsModule } from './reports/reports.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { RushModule } from './rush/rush.module.js';
 import { TableSessionsModule } from './table-sessions/table-sessions.module.js';
+import { ProductionModule } from './production/production.module.js';
+import { OperationsModule } from './operations/operations.module.js';
 
 @Module({
   imports: [
@@ -28,6 +30,8 @@ import { TableSessionsModule } from './table-sessions/table-sessions.module.js';
     DatabaseModule,
     RushModule,
     TableSessionsModule,
+    ProductionModule,
+    OperationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
