@@ -15,6 +15,7 @@ import { RushModule } from './rush/rush.module.js';
 import { TableSessionsModule } from './table-sessions/table-sessions.module.js';
 import { ProductionModule } from './production/production.module.js';
 import { OperationsModule } from './operations/operations.module.js';
+import { OrganizationsModule } from './organizations/organizations.module.js';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { OperationsModule } from './operations/operations.module.js';
     TableSessionsModule,
     ProductionModule,
     OperationsModule,
+    OrganizationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

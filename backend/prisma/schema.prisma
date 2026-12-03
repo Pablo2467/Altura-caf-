@@ -77,6 +77,11 @@ model Branch {
 
   productionEnabled  Boolean             @default(false)
   productionStations ProductionStation[]
+
+  organizationId Int          @default(1)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
 }
 
 // ============================================
@@ -107,6 +112,11 @@ model User {
   productionMemberships  ProductionMember[]
   productionStartedItems OrderItem[]        @relation("ProductionStarter")
   productionReadyItems   OrderItem[]        @relation("ProductionFinisher")
+
+  organizationId Int          @default(1)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
 }
 
 // ============================================
@@ -138,6 +148,11 @@ model Category {
   sortOrder Int    @default(0)
 
   products Product[]
+
+  organizationId Int          @default(1)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
 }
 
 // ============================================
@@ -160,6 +175,11 @@ model Product {
 
   category Category    @relation(fields: [categoryId], references: [id])
   items    OrderItem[]
+
+  organizationId Int          @default(1)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
 }
 
 // ============================================
@@ -321,4 +341,20 @@ model ProductionMember {
 
   @@id([stationId, userId])
   @@index([userId])
+}
+
+model Organization {
+  id           Int      @id @default(autoincrement())
+  slug         String   @unique
+  name         String
+  logoUrl      String?
+  primaryColor String   @default("#e5b577")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  branches   Branch[]
+  users      User[]
+  categories Category[]
+  products   Product[]
 }
