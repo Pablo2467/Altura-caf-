@@ -17,7 +17,6 @@ import AdminQr from "./pages/admin/AdminQr";
 import AdminProduction from "./pages/admin/AdminProduction";
 import AdminOperations from "./pages/admin/AdminOperations";
 
-
 import WaiterHome from "./pages/waiter/WaiterHome";
 import TableOrder from "./pages/waiter/TableOrder";
 import BaristaHome from "./pages/barista/BaristaHome";
@@ -25,6 +24,7 @@ import BaristaHome from "./pages/barista/BaristaHome";
 import ProtectedRoute from "./components/ProtectedRoute";
 import StaffLayout from "./components/StaffLayout";
 import ConnectionBanner from "./components/ConnectionBanner";
+import AdminBranding from "./pages/admin/AdminBranding";
 
 export default function App() {
   return (
@@ -95,6 +95,7 @@ export default function App() {
         {/* RUTA NO ENCONTRADA */}
 
         <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="/admin/branding" element={<AdminBranding />} />
       </Routes>
     </>
   );

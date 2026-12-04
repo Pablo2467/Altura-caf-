@@ -17,7 +17,6 @@ import type {
 } from "../../types/production";
 
 import LegacyBaristaHome from "./LegacyBaristaHome";
-
 const STATUSES: ProductionStatus[] = ["PENDING", "PREPARING", "READY"];
 
 const COLORS: Record<ProductionStatus, string> = {

@@ -13,6 +13,7 @@ import { useOperationsText } from "../../i18n/operationsTranslations";
 import Icon from "../../components/Icon";
 
 import type { IconName } from "../../components/Icon";
+import { useBrandingText } from "../../i18n/brandingTranslations";
 
 interface AdminTab {
   to: string;
@@ -24,6 +25,8 @@ interface AdminTab {
 
 export default function AdminLayout() {
   const { t } = useTranslation();
+
+  const { s: branding } = useBrandingText();
 
   const { s: qr } = useQrText();
 
@@ -91,6 +94,14 @@ export default function AdminLayout() {
       to: "/admin/database",
       label: t("admin.nav.database"),
       icon: "database",
+      end: false,
+      globalOnly: true,
+    },
+
+    {
+      to: "/admin/branding",
+      label: branding.nav,
+      icon: "palette",
       end: false,
       globalOnly: true,
     },

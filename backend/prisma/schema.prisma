@@ -78,7 +78,7 @@ model Branch {
   productionEnabled  Boolean             @default(false)
   productionStations ProductionStation[]
 
-  organizationId Int          @default(1)
+  organizationId Int
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
   @@index([organizationId])
@@ -113,7 +113,7 @@ model User {
   productionStartedItems OrderItem[]        @relation("ProductionStarter")
   productionReadyItems   OrderItem[]        @relation("ProductionFinisher")
 
-  organizationId Int          @default(1)
+  organizationId Int
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
   @@index([organizationId])
@@ -149,7 +149,7 @@ model Category {
 
   products Product[]
 
-  organizationId Int          @default(1)
+  organizationId Int
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
   @@index([organizationId])
@@ -176,7 +176,7 @@ model Product {
   category Category    @relation(fields: [categoryId], references: [id])
   items    OrderItem[]
 
-  organizationId Int          @default(1)
+  organizationId Int
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
   @@index([organizationId])
@@ -357,4 +357,9 @@ model Organization {
   users      User[]
   categories Category[]
   products   Product[]
+
+  sloganEs String?
+  sloganEn String?
+
+  fallbackIcon String @default("store")
 }

@@ -2,7 +2,7 @@
 @import "./styles/operations.css";
 
 @theme {
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --color-crema: #faf6f0;
   --color-cafe: #6f4e37;
@@ -10,7 +10,6 @@
   --color-caramelo: #c8893b;
   --color-caramelo-ink: #8a5a1c;
 }
-
 
 @theme inline {
   --color-canvas: var(--ui-canvas);
@@ -37,7 +36,6 @@
   --color-tone-purple: var(--ui-purple);
   --color-tone-red: var(--ui-red);
 }
-
 
 :root {
   color-scheme: light;
@@ -67,8 +65,7 @@
   --ui-red: #b91c1c;
 }
 
-
-:root[data-theme='dark'] {
+:root[data-theme="dark"] {
   color-scheme: dark;
 
   --ui-canvas: #111311;
@@ -96,7 +93,6 @@
   --ui-red: #fca5a5;
 }
 
-
 html {
   -webkit-text-size-adjust: 100%;
 }
@@ -108,7 +104,6 @@ body {
   font-family: var(--font-sans);
   overflow-x: clip;
 }
-
 
 :where(a, button, input, select, textarea):focus-visible {
   outline: 2px solid var(--ui-accent);
@@ -123,7 +118,6 @@ button:disabled {
   cursor: not-allowed;
 }
 
-
 .no-scrollbar {
   scrollbar-width: none;
 }
@@ -131,7 +125,6 @@ button:disabled {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
-
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -142,7 +135,6 @@ button:disabled {
     transition-duration: 0.01ms !important;
   }
 }
-
 
 .kg-free {
   --kg-tone: var(--ui-green);
@@ -179,17 +171,15 @@ button:disabled {
   --kg-signal: #ef4444;
 }
 
-
 .kg-surface {
   border: 1px solid var(--ui-line);
   background: var(--ui-surface);
   box-shadow: 0 6px 22px rgb(0 0 0 / 0.05);
 }
 
-:root[data-theme='dark'] .kg-surface {
+:root[data-theme="dark"] .kg-surface {
   box-shadow: 0 8px 28px rgb(0 0 0 / 0.16);
 }
-
 
 .kg-header {
   border-bottom: 1px solid var(--ui-line);
@@ -204,18 +194,13 @@ button:disabled {
   text-transform: uppercase;
 }
 
-
 .kg-kpi {
   position: relative;
   overflow: hidden;
   border: 1px solid var(--ui-line);
   background: linear-gradient(
     145deg,
-    color-mix(
-      in srgb,
-      var(--kg-signal, #c8893b) 7%,
-      var(--ui-surface)
-    ),
+    color-mix(in srgb, var(--kg-signal, #c8893b) 7%, var(--ui-surface)),
     var(--ui-surface) 80%
   );
 }
@@ -225,7 +210,7 @@ button:disabled {
   inset: 0 auto 0 0;
   width: 3px;
   background: var(--kg-signal, #c8893b);
-  content: '';
+  content: "";
 }
 
 .kg-kpi-icon {
@@ -236,30 +221,17 @@ button:disabled {
   place-items: center;
   border-radius: 0.85rem;
   color: var(--kg-tone, var(--ui-accent));
-  background: color-mix(
-    in srgb,
-    var(--kg-signal, #c8893b) 12%,
-    transparent
-  );
+  background: color-mix(in srgb, var(--kg-signal, #c8893b) 12%, transparent);
 }
-
 
 .kg-state-card {
   position: relative;
-  border: 1px solid color-mix(
-    in srgb,
-    var(--kg-signal) 35%,
-    var(--ui-line)
-  );
+  border: 1px solid color-mix(in srgb, var(--kg-signal) 35%, var(--ui-line));
   border-top: 3px solid var(--kg-signal);
 
   background: linear-gradient(
     145deg,
-    color-mix(
-      in srgb,
-      var(--kg-signal) 8%,
-      var(--ui-surface)
-    ),
+    color-mix(in srgb, var(--kg-signal) 8%, var(--ui-surface)),
     var(--ui-surface) 85%
   );
 
@@ -271,7 +243,6 @@ button:disabled {
     transform 180ms ease;
 }
 
-
 .kg-free.kg-state-card {
   background: var(--ui-surface);
 }
@@ -279,22 +250,12 @@ button:disabled {
 button.kg-state-card:hover {
   transform: translateY(-2px);
   border-color: var(--kg-signal);
-  box-shadow: 0 8px 24px color-mix(
-    in srgb,
-    var(--kg-signal) 13%,
-    transparent
-  );
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--kg-signal) 13%, transparent);
 }
-
 
 .kg-ready.kg-state-card {
-  box-shadow: 0 6px 22px color-mix(
-    in srgb,
-    var(--kg-signal) 12%,
-    transparent
-  );
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--kg-signal) 12%, transparent);
 }
-
 
 .kg-state-text {
   color: var(--kg-tone);
@@ -303,17 +264,9 @@ button.kg-state-card:hover {
 .kg-state-badge {
   color: var(--kg-tone);
 
-  background: color-mix(
-    in srgb,
-    var(--kg-signal) 12%,
-    transparent
-  );
+  background: color-mix(in srgb, var(--kg-signal) 12%, transparent);
 
-  border: 1px solid color-mix(
-    in srgb,
-    var(--kg-signal) 22%,
-    transparent
-  );
+  border: 1px solid color-mix(in srgb, var(--kg-signal) 22%, transparent);
 }
 
 .kg-state-bar {
@@ -322,47 +275,26 @@ button.kg-state-card:hover {
 
 .kg-state-chip {
   color: var(--kg-tone);
-  background: color-mix(
-    in srgb,
-    var(--kg-signal) 9%,
-    var(--ui-surface)
-  );
-  border: 1px solid color-mix(
-    in srgb,
-    var(--kg-signal) 22%,
-    var(--ui-line)
-  );
+  background: color-mix(in srgb, var(--kg-signal) 9%, var(--ui-surface));
+  border: 1px solid color-mix(in srgb, var(--kg-signal) 22%, var(--ui-line));
 }
 
 .kg-state-chip:hover {
-  background: color-mix(
-    in srgb,
-    var(--kg-signal) 16%,
-    var(--ui-surface)
-  );
+  background: color-mix(in srgb, var(--kg-signal) 16%, var(--ui-surface));
 }
 
 .kg-state-active {
   border-color: var(--kg-tone);
-  background: color-mix(
-    in srgb,
-    var(--kg-signal) 20%,
-    var(--ui-surface)
-  );
+  background: color-mix(in srgb, var(--kg-signal) 20%, var(--ui-surface));
   box-shadow: inset 0 0 0 1px var(--kg-tone);
 }
-
 
 .kg-kitchen-column {
   border: 1px solid var(--ui-line);
 
   background: linear-gradient(
     180deg,
-    color-mix(
-      in srgb,
-      var(--kg-signal) 5%,
-      var(--ui-surface)
-    ),
+    color-mix(in srgb, var(--kg-signal) 5%, var(--ui-surface)),
     var(--ui-canvas) 70%
   );
 }
@@ -372,21 +304,12 @@ button.kg-state-card:hover {
 
   background: linear-gradient(
     90deg,
-    color-mix(
-      in srgb,
-      var(--kg-signal) 14%,
-      var(--ui-surface)
-    ),
+    color-mix(in srgb, var(--kg-signal) 14%, var(--ui-surface)),
     var(--ui-surface)
   );
 
-  border: 1px solid color-mix(
-    in srgb,
-    var(--kg-signal) 20%,
-    var(--ui-line)
-  );
+  border: 1px solid color-mix(in srgb, var(--kg-signal) 20%, var(--ui-line));
 }
-
 
 .kg-primary {
   background: var(--ui-action);
@@ -403,16 +326,11 @@ button.kg-state-card:hover {
   opacity: 0.55;
 }
 
-
 .kg-chart-bar {
   background: linear-gradient(
     180deg,
     var(--ui-accent),
-    color-mix(
-      in srgb,
-      var(--ui-accent) 65%,
-      var(--ui-surface)
-    )
+    color-mix(in srgb, var(--ui-accent) 65%, var(--ui-surface))
   );
 
   transition: filter 180ms ease;
@@ -422,14 +340,12 @@ button.kg-state-card:hover {
   filter: brightness(1.15);
 }
 
-
 @media (max-width: 640px) {
   .kg-kpi-icon {
     width: 2rem;
     height: 2rem;
   }
 }
-
 
 @media (prefers-reduced-motion: reduce) {
   button.kg-state-card:hover {
@@ -552,11 +468,7 @@ button.kg-play-card:active {
   background: var(--kg-play-fill);
   color: var(--kg-play-ink);
 
-  border: 1px solid color-mix(
-    in srgb,
-    var(--kg-play-edge) 45%,
-    transparent
-  );
+  border: 1px solid color-mix(in srgb, var(--kg-play-edge) 45%, transparent);
 
   border-radius: 0.85rem;
 }
@@ -569,21 +481,13 @@ button.kg-play-card:active {
   background: var(--kg-play-fill);
   color: var(--kg-play-ink);
 
-  border: 1px solid color-mix(
-    in srgb,
-    var(--kg-play-edge) 55%,
-    transparent
-  );
+  border: 1px solid color-mix(in srgb, var(--kg-play-edge) 55%, transparent);
 
   font-weight: 700;
 }
 
 .kg-play-divider {
-  border-color: color-mix(
-    in srgb,
-    var(--kg-play-edge) 55%,
-    transparent
-  );
+  border-color: color-mix(in srgb, var(--kg-play-edge) 55%, transparent);
 }
 
 /* ==============================================
@@ -635,7 +539,7 @@ button.kg-play-action:disabled {
     transform 150ms ease;
 }
 
-.kg-play-chip[aria-pressed='true'] {
+.kg-play-chip[aria-pressed="true"] {
   background: var(--kg-play-fill);
 
   box-shadow:
@@ -660,11 +564,7 @@ button.kg-play-action:disabled {
   border: 1px solid var(--kg-play-edge);
   border-left-width: 4px;
 
-  box-shadow: 0 4px 0 color-mix(
-    in srgb,
-    var(--kg-play-edge) 75%,
-    transparent
-  );
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--kg-play-edge) 75%, transparent);
 }
 
 /* ==============================================
@@ -672,19 +572,11 @@ button.kg-play-action:disabled {
    ============================================== */
 
 .kg-play-column {
-  border: 1px solid color-mix(
-    in srgb,
-    var(--kg-play-edge) 25%,
-    var(--ui-line)
-  );
+  border: 1px solid color-mix(in srgb, var(--kg-play-edge) 25%, var(--ui-line));
 
   background: linear-gradient(
     180deg,
-    color-mix(
-      in srgb,
-      var(--kg-play-bg) 10%,
-      var(--ui-surface)
-    ),
+    color-mix(in srgb, var(--kg-play-bg) 10%, var(--ui-surface)),
     var(--ui-surface) 60%
   );
 }
@@ -702,11 +594,7 @@ button.kg-play-action:disabled {
 .kg-play-item {
   background: rgb(255 255 255 / 0.5);
 
-  border: 1px solid color-mix(
-    in srgb,
-    var(--kg-play-edge) 35%,
-    transparent
-  );
+  border: 1px solid color-mix(in srgb, var(--kg-play-edge) 35%, transparent);
 
   color: var(--kg-play-ink);
 }
@@ -726,11 +614,7 @@ button.kg-play-action:disabled {
 .kg-admin-dashboard .kg-kpi {
   background: linear-gradient(
     145deg,
-    color-mix(
-      in srgb,
-      var(--kg-play-bg, #f9e7cc) 16%,
-      var(--ui-surface)
-    ),
+    color-mix(in srgb, var(--kg-play-bg, #f9e7cc) 16%, var(--ui-surface)),
     var(--ui-surface) 90%
   );
 }
@@ -743,10 +627,7 @@ button.kg-play-action:disabled {
   background: var(--kg-play-fill, #e5b577);
   color: var(--kg-play-ink, #503311);
 
-  border: 1px solid var(
-    --kg-play-edge,
-    #bb8c52
-  );
+  border: 1px solid var(--kg-play-edge, #bb8c52);
 }
 
 /* ==============================================
@@ -810,7 +691,6 @@ button.kg-play-action:focus-visible {
   --kg-play-fill-ink: #ffffff;
 }
 
-
 .kg-ops .kg-pending {
   --kg-play-bg: #fbbf24;
   --kg-play-fill: #92400e;
@@ -856,7 +736,6 @@ button.kg-play-action:focus-visible {
   --kg-play-fill-ink: #ffffff;
 }
 
-
 .kg-ops .kg-gold {
   --kg-play-bg: #e5b577;
   --kg-play-fill: #784713;
@@ -901,8 +780,7 @@ button.kg-play-action:focus-visible {
 
   border: 1px solid rgb(0 0 0 / 0.08);
 
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.10);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
 }
 
 .kg-ops .kg-play-ink {
@@ -947,8 +825,7 @@ button.kg-play-action:focus-visible {
 .kg-ops button.kg-play-action:active:not(:disabled) {
   transform: translateY(2px);
 
-  box-shadow:
-    0 1px 0 rgb(0 0 0 / 0.25);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.25);
 }
 
 .kg-ops button.kg-play-action:disabled {
@@ -966,7 +843,7 @@ button.kg-play-action:focus-visible {
   font-weight: 600;
 }
 
-.kg-ops .kg-play-chip[aria-pressed='true'] {
+.kg-ops .kg-play-chip[aria-pressed="true"] {
   background: var(--kg-play-fill);
 
   color: var(--kg-play-fill-ink);
@@ -979,29 +856,17 @@ button.kg-play-action:focus-visible {
 }
 
 .kg-ops .kg-play-divider {
-  border-color: color-mix(
-    in srgb,
-    var(--kg-play-edge) 65%,
-    transparent
-  );
+  border-color: color-mix(in srgb, var(--kg-play-edge) 65%, transparent);
 }
 
 .kg-ops .kg-play-column {
   background: linear-gradient(
     180deg,
-    color-mix(
-      in srgb,
-      var(--kg-play-bg) 12%,
-      var(--ui-surface)
-    ),
+    color-mix(in srgb, var(--kg-play-bg) 12%, var(--ui-surface)),
     var(--ui-surface) 70%
   );
 
-  border: 1px solid color-mix(
-    in srgb,
-    var(--kg-play-bg) 35%,
-    var(--ui-line)
-  );
+  border: 1px solid color-mix(in srgb, var(--kg-play-bg) 35%, var(--ui-line));
 }
 
 .kg-ops .kg-play-heading {
@@ -1011,8 +876,7 @@ button.kg-play-action:focus-visible {
 
   border: 1px solid var(--kg-play-edge);
 
-  box-shadow:
-    0 4px 0 var(--kg-play-edge);
+  box-shadow: 0 4px 0 var(--kg-play-edge);
 }
 
 .kg-ops .kg-play-heading > span:last-child {
@@ -1023,7 +887,6 @@ button.kg-play-action:focus-visible {
   border-color: transparent;
 }
 
-
 .kg-ops .kg-play-item {
   background: color-mix(
     in srgb,
@@ -1033,15 +896,10 @@ button.kg-play-action:focus-visible {
 
   color: var(--kg-play-ink);
 
-  border: 1px solid color-mix(
-    in srgb,
-    var(--kg-play-edge) 55%,
-    transparent
-  );
+  border: 1px solid color-mix(in srgb, var(--kg-play-edge) 55%, transparent);
 
   border-radius: 0.85rem;
 }
-
 
 .kg-ops .kg-play-note {
   background: #fef3c7;
@@ -1053,9 +911,7 @@ button.kg-play-action:focus-visible {
   font-weight: 600;
 }
 
-
 @media (hover: hover) and (pointer: fine) {
-
   .kg-ops button.kg-play-card:hover:not(:disabled) {
     transform: translateY(-2px);
 
@@ -1073,7 +929,6 @@ button.kg-play-action:focus-visible {
 
     color: var(--kg-play-fill-ink);
   }
-
 }
 
 .kg-ops button.kg-play-card:active:not(:disabled) {
@@ -1091,9 +946,7 @@ button.kg-play-action:focus-visible {
   outline-offset: 3px;
 }
 
-
 @media (prefers-reduced-motion: reduce) {
-
   .kg-ops button.kg-play-card,
   .kg-ops button.kg-play-action,
   .kg-ops button.kg-play-chip {
@@ -1106,5 +959,21 @@ button.kg-play-action:focus-visible {
   .kg-ops button.kg-play-chip:active {
     transform: none;
   }
+}
 
+.kg-brand-scope {
+  --ui-action: var(--brand-action);
+
+  --ui-on-action: var(--brand-on-action);
+
+  --ui-accent: var(--brand-accent-light);
+}
+
+
+:root[data-theme="dark"] .kg-brand-scope {
+  --ui-accent: var(--brand-accent-dark);
+}
+
+.kg-brand-scope :where(a, button, input, select, textarea):focus-visible {
+  outline-color: var(--ui-accent);
 }

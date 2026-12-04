@@ -8,6 +8,9 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeSwitcher from "./ThemeSwitcher";
 import Brand from "./Brand";
 import Icon from "./Icon";
+import { useStaffBranding } from "../hooks/useStaffBranding";
+import { brandingStyle } from "../utils/branding";
+import { useBrandDocument } from '../hooks/useBrandDocument';
 
 export default function StaffLayout() {
   const { t } = useTranslation();
@@ -24,14 +27,24 @@ export default function StaffLayout() {
     navigate("/login", { replace: true });
   };
 
+  const brandQuery = useStaffBranding();
+
+  const branding = brandQuery.isSuccess ? brandQuery.data : null;
+  useBrandDocument(branding);
+
   return (
-    <div className="min-h-screen bg-canvas text-ink">
+    <div
+      className={`min-h-screen bg-canvas text-ink ${
+        branding ? "kg-brand-scope" : ""
+      }`}
+      style={branding ? brandingStyle(branding.primaryColor) : undefined}
+    >
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-3 py-3 sm:px-6">
           {/* MARCA Y ROL */}
 
           <div className="flex min-w-0 flex-wrap items-center gap-3">
-            <Brand />
+            <Brand branding={branding} />
 
             {user && (
               <span className="rounded-lg border border-line px-2 py-1 text-xs font-medium text-muted">
