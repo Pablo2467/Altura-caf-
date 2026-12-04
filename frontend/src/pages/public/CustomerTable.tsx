@@ -22,10 +22,8 @@ import Icon from "../../components/Icon";
 import LanguageSwitcher from "../../components/LanguageSwitcher";
 
 import ThemeSwitcher from "../../components/ThemeSwitcher";
-
-// ==========================================
-// COMPONENTE DE ERROR REUTILIZABLE
-// ==========================================
+import { useBrandDocument } from "../../hooks/useBrandDocument";
+import type { BrandIdentity } from "../../types/branding";
 
 function ErrorBox({ message, retry }: { message: string; retry?: () => void }) {
   const { s } = useQrText();
@@ -237,7 +235,6 @@ function OrderProgress({ status }: { status: CustomerOrder["status"] }) {
     </div>
   );
 }
-
 
 function CustomerOrderPanel({
   qrToken,
@@ -560,6 +557,15 @@ function CustomerTablePage({ qrToken }: { qrToken: string }) {
     refetchInterval: 15000,
   });
 
+  // La identidad comercial procede del contexto público de la mesa.
+  const branding = (
+    context.data as typeof context.data & {
+      branding?: BrandIdentity | null;
+    }
+  )?.branding;
+  const brandName = branding?.name?.trim() || "Kodelia Gastro";
+  useBrandDocument(branding);
+
   const connected = !location.hash && session?.qrToken === qrToken;
 
   return (
@@ -571,9 +577,11 @@ function CustomerTablePage({ qrToken }: { qrToken: string }) {
           </div>
 
           <div className="min-w-0">
-            <p className="font-bold">Altura Café</p>
+            <p className="font-bold break-words">{brandName}</p>
 
-            <p className="text-xs text-muted">Kodelia Gastro</p>
+            {brandName !== "Kodelia Gastro" && (
+              <p className="text-xs text-muted">Kodelia Gastro</p>
+            )}
           </div>
         </div>
 

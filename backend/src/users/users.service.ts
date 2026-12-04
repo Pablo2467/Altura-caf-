@@ -17,7 +17,7 @@ import type { StaffUser } from '../orders/orders.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
-
+import { TenantContext } from '../tenancy/tenant-context.js';
 // ==========================================
 // TIPOS Y CAMPOS PUBLICOS
 // ==========================================
@@ -67,7 +67,10 @@ type PublicUser = Prisma.UserGetPayload<{
 
 @Injectable()
 export class UsersService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private tenant: TenantContext,
+  ) {}
 
   // ========================================
   // 1. PERMISOS
@@ -423,6 +426,7 @@ export class UsersService {
           archivedAt: null,
           canManageAllBranches: false,
           sessionVersion: 0,
+          organizationId: this.tenant.getOrganizationId(),
         },
 
         select: PUBLIC,

@@ -80,6 +80,20 @@ const paths = {
   arrow: <path d="M5 12h14m-6-6 6 6-6 6" />,
 
   receipt: <path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6m-6 4h6m-6 4h3" />,
+
+  palette: (
+    <>
+      <path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 1.5 1.5 0 0 1 1.1-2.6H18a3 3 0 0 0 3-3c0-5-4-9-9-9Z" />
+
+      <circle cx="7.5" cy="11" r=".8" />
+
+      <circle cx="10" cy="7" r=".8" />
+
+      <circle cx="15" cy="7.5" r=".8" />
+
+      <circle cx="17.5" cy="11" r=".8" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof paths;

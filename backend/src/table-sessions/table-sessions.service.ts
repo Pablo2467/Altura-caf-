@@ -31,6 +31,8 @@ import {
   remainingCooldownSeconds,
 } from './table-sessions.helpers.js';
 
+import { PUBLIC_BRANDING_SELECT } from '../organizations/public-branding.js';
+
 // ==========================================
 // TIPOS Y CONSTANTES
 // ==========================================

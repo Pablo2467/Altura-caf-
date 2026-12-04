@@ -37,6 +37,10 @@ export interface AuthUser {
   branchId: number | null;
   branchName: string | null;
   canManageAllBranches: boolean;
+
+  organizationId: number;
+  organizationName: string;
+  organizationSlug: string;
 }
 
 export interface LoginResponse {

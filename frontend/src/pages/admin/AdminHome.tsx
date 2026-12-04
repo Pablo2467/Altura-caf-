@@ -291,7 +291,7 @@ export default function AdminHome() {
               aria-pressed={range === r}
               className={`min-h-10 whitespace-nowrap rounded-lg px-4 py-2 text-xs font-semibold transition sm:text-sm ${
                 range === r
-                  ? "kg-gold kg-play-action"
+                  ? "bg-action text-on-action font-bold"
                   : "text-muted hover:bg-raised hover:text-ink"
               }`}
             >
